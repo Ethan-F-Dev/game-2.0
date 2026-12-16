@@ -946,24 +946,42 @@
     // =========================================================================
     // 4. INPUT BINDINGS (KEYBOARD, MOUSE & DUAL-IPAD MULTI-TOUCH)
     // =========================================================================
-    window.addEventListener('keydown', (e) => {
-      const k = e.key.toLowerCase();
-      keys[k] = true;
-      if (currentMode === 'studio') return;
-      // P1 Skill Keys
-      if (k === 'j' || k === 'f') castBasicAttack(p1, p2);
-      if (k === 'q' || k === 'g') castSkill1(p1, p2);
-      if (k === 'e' || k === 'h') castSkill2(p1, p2);
-      if (k === ' ' || k === 'r') { e.preventDefault(); castSkill3(p1, p2); }
-      // P2 Skill Keys (Active in P2P mode)
-      if (currentMode === 'p2p') {
-        if (k === 'u' || k === ',' || e.code === 'Numpad1') castBasicAttack(p2, p1);
-        if (k === 'i' || k === '.' || e.code === 'Numpad2') castSkill1(p2, p1);
-        if (k === 'o' || k === '/' || e.code === 'Numpad3') castSkill2(p2, p1);
-        if (k === 'p' || k === 'enter' || e.code === 'Numpad0') castSkill3(p2, p1);
-      }
-    });
-    window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+    function bindTouchSkillButton(btnId, fn) {
+        const el = document.getElementById(btnId);
+        el.style.touchAction = 'none';
+        el.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        fn();
+        });
+    }   
+function bindTouchSkillButton(btnId, fn) {
+  const el = document.getElementById(btnId);
+  el.style.touchAction = 'none';
+  el.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    fn();
+  });
+}
+
+bindTouchSkillButton('tP1Atk', () => castBasicAttack(p1, p2));
+bindTouchSkillButton('tP1S1', () => castSkill1(p1, p2));
+bindTouchSkillButton('tP1S2', () => castSkill2(p1, p2));
+bindTouchSkillButton('tP1S3', () => castSkill3(p1, p2));
+bindTouchSkillButton('tP2Atk', () => castBasicAttack(p2, p1));
+bindTouchSkillButton('tP2S1', () => castSkill1(p2, p1));
+bindTouchSkillButton('tP2S2', () => castSkill2(p2, p1));
+bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
+
+bindTouchSkillButton('tP1Atk', () => castBasicAttack(p1, p2));
+bindTouchSkillButton('tP1S1', () => castSkill1(p1, p2));
+bindTouchSkillButton('tP1S2', () => castSkill2(p1, p2));
+bindTouchSkillButton('tP1S3', () => castSkill3(p1, p2));
+bindTouchSkillButton('tP2Atk', () => castBasicAttack(p2, p1));
+bindTouchSkillButton('tP2S1', () => castSkill1(p2, p1));
+bindTouchSkillButton('tP2S2', () => castSkill2(p2, p1));
+bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
     arenaCanvas.addEventListener('mousemove', (e) => {
       const rect = arenaCanvas.getBoundingClientRect();
       mouse.x = ((e.clientX - rect.left) / rect.width) * W + camX;
