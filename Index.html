@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Campus MOBA V12 — 0.駭爪 (Abyss Claw) | AI Bot • P2P • Practice • Google Sites Export</title>
+  <title>Campus MOBA V13 — 0.駭爪 & 1.泰 | AI Bot • P2P • Practice • Google Sites Export</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
@@ -248,6 +248,8 @@
       box-shadow: 0 0 14px rgba(217, 70, 239, 0.75);
       color: #fdf4ff;
     }
+    button.skill.fire-theme { border-color: #ea580c; background: #36180c; }
+    button.skill.fire-theme:hover { border-color: #fb923c; background: #4a2010; }
     button.universal { border-color: #0284c7; background: #0f2538; }
     button.export-btn { border-color: #059669; background: #0d2e26; color: #d1fae5; }
     button.export-btn:hover { border-color: #34d399; background: #134237; }
@@ -262,6 +264,7 @@
       color: #e9d5ff;
       margin-right: 4px;
     }
+    .tag.fire { background: #7c2d12; color: #fed7aa; }
     /* STUDIO & EXPORTER VIEW */
     .studio-layout {
       display: grid;
@@ -355,8 +358,8 @@
   <!-- TOP BAR: MODE SWITCHER + ONE-CLICK GOOGLE SITES EXPORT -->
   <div class="topbar">
     <div class="brand">
-      <h1>Campus MOBA V12 — 0.駭爪 (Abyss Claw)</h1>
-      <p id="modeSubtitle">AI Bot Duel • P to P (2P) • Practice Sandbox • Smooth AI + Stun Claw Combo</p>
+      <h1>Campus MOBA V13 — 0.駭爪 &amp; 1.泰 (Tai)</h1>
+      <p id="modeSubtitle">AI Bot Duel • P to P (2P) • Practice Sandbox • 炎龍火拳 1.泰 登場</p>
     </div>
     <div class="nav-group">
       <button class="mode-btn active" data-mode="bot">🤖 AI Bot 1v1</button>
@@ -375,8 +378,8 @@
         <div class="hud-top">
           <div class="fighter-card p1">
             <div class="name-row">
-              <span id="p1NameLabel">P1: 0.駭爪 (Cyan)</span>
-              <span id="p1HpText">2400 / 2400</span>
+              <span id="p1NameLabel">P1: 1.泰 (Cyan)</span>
+              <span id="p1HpText">2600 / 2600</span>
             </div>
             <div class="hp-track"><div class="hp-fill p1" id="p1HpBar" style="width:100%"></div></div>
           </div>
@@ -392,7 +395,6 @@
       </div>
       <!-- MULTI-TOUCH / TABLETOP VIRTUAL CONTROLS -->
       <div class="touch-layer" id="touchLayer">
-        <!-- P1 Bottom-Left Joy + Bottom-Right Skills -->
         <div class="touch-zone" id="p1JoyZone" style="left:14px; bottom:14px;">
           <div class="touch-pad" id="p1Pad"><div class="touch-knob" id="p1Knob"></div></div>
         </div>
@@ -404,7 +406,6 @@
             <button class="t-btn" id="tP1S3">S3</button>
           </div>
         </div>
-        <!-- P2 Opposite-Side Touch Controls (Shown in P2P Touchscreen / Tabletop Mode) -->
         <div class="touch-zone hidden" id="p2JoyZone" style="right:14px; top:56px; transform:rotate(180deg);">
           <div class="touch-pad" id="p2Pad"><div class="touch-knob" id="p2Knob"></div></div>
         </div>
@@ -420,7 +421,7 @@
       <!-- ROUND / MATCH RESULT OVERLAY -->
       <div class="banner-overlay hidden" id="matchBanner">
         <h2 id="bannerTitle">VICTORY!</h2>
-        <p id="bannerSub">0.駭爪 dominated the Neon High Arena.</p>
+        <p id="bannerSub">Arena Champion!</p>
         <button class="act skill" id="btnRematch" style="font-size:14px; padding:9px 18px;">↻ Play Next Match</button>
       </div>
     </div>
@@ -428,23 +429,30 @@
     <div class="controls-grid">
       <div class="panel">
         <div class="panel-title">
-          <span>P1 (0.駭爪) Signature Moves — Tier 2 Choreography</span>
-          <span id="p1StateBadge" style="color:#f0abfc;">Next: RIGHT | 強普: OFF</span>
+          <span id="p1SkillPanelTitle">P1 (1.泰) Signature Moves — 炎龍火拳</span>
+          <span id="p1StateBadge" style="color:#fb923c;">被動: 火花回血 | 靜止二技: 就緒</span>
         </div>
         <div class="btn-row">
-          <button id="btnAtk" class="act skill">普攻 / 強普 (Click / J / F)</button>
-          <button id="btnS1" class="act skill">一技能：突進+紫光強普 (Q / G)</button>
-          <button id="btnS2" class="act skill">二技能：跳斬 右→左→右 (E / H)</button>
-          <button id="btnS3" class="act skill">大技能：三段抓擊 -400×3+暈眩 (Space / R)</button>
+          <button id="btnAtk" class="act skill fire-theme">普攻：火焰包裹重拳 (Click / J / F)</button>
+          <button id="btnS1" class="act skill fire-theme">一技能：熔岩深淵+中心吸入 (Q / G)</button>
+          <button id="btnS2" class="act skill fire-theme">二技能：炎龍撲擊 / 靜止火域 (E / H)</button>
+          <button id="btnS3" class="act skill fire-theme">大技能：炎鏈護盾+盤旋火龍 (Space / R)</button>
         </div>
         <div class="legend" id="controlsHintText">
-          <span class="tag">P1</span>WASD 移動 + 滑鼠瞄準 (或移動自動朝向) | <span class="tag">強普</span>一技能後雙爪前抓並在敵人身上留下紫色螢光抓痕；<span class="tag">大技能</span>三段抓擊 (-400 → 暈眩 → -400 → -400) 搭配清晰撕裂爪痕。
+          <span class="tag fire">被動</span>小型火花環繞並鑽入體內恢復生命；<span class="tag fire">靜止二技</span>站立不動施放二技能時，火龍頭命中後會在落點形成持續噴發小型火焰的圓形火域！
         </div>
       </div>
       <div class="panel">
         <div class="panel-title">
-          <span id="rightPanelTitle">Match &amp; Universal Shared VFX Settings</span>
+          <span id="rightPanelTitle">Hero Select &amp; Universal Shared VFX Settings</span>
           <span id="tier1Badge" style="color:#38bdf8;">Tier 1 VFX: Active</span>
+        </div>
+        <!-- P1 HERO SELECTOR (SHARED ACROSS ALL MODES) -->
+        <div class="btn-row">
+          <select id="p1HeroSelect" class="act-select" style="border-color:#22d3ee;">
+            <option value="tai" selected>P1 Hero: 1.泰 (炎龍火拳)</option>
+            <option value="abyss_claw">P1 Hero: 0.駭爪 (暗影利爪)</option>
+          </select>
         </div>
         <!-- AI BOT MODE OPTIONS -->
         <div class="btn-row" id="botOptionsRow">
@@ -454,8 +462,8 @@
             <option value="nightmare">AI Difficulty: Nightmare</option>
           </select>
           <select id="rivalHeroSelect" class="act-select">
-            <option value="abyss_claw" selected>Opponent: 0.駭爪 (Mirror)</option>
-            <option value="blaze_striker">Opponent: #1 炎拳學長 (Fire/Stun)</option>
+            <option value="abyss_claw" selected>Opponent: 0.駭爪 (暗影利爪)</option>
+            <option value="tai">Opponent: 1.泰 (炎龍火拳)</option>
           </select>
           <button id="btnBotIntent" class="act universal">AI Intent Debug: OFF</button>
           <button id="btnResetMatchBot" class="act">↻ Reset Match</button>
@@ -463,8 +471,8 @@
         <!-- P2P MODE OPTIONS -->
         <div class="btn-row hidden" id="p2pOptionsRow">
           <select id="p2HeroSelect" class="act-select">
-            <option value="abyss_claw" selected>P2 Hero: 0.駭爪 (Mirror)</option>
-            <option value="blaze_striker">P2 Hero: #1 炎拳學長 (Fire/Stun)</option>
+            <option value="abyss_claw" selected>P2 Hero: 0.駭爪 (暗影利爪)</option>
+            <option value="tai">P2 Hero: 1.泰 (炎龍火拳)</option>
           </select>
           <select id="tabletopLayoutSelect" class="act-select">
             <option value="side">Layout: Side-by-Side (0° Keyboard)</option>
@@ -482,7 +490,7 @@
         </div>
         <div class="btn-row">
           <button id="btnToggleHitbox" class="act universal">判定圈 (Hitbox): OFF</button>
-          <button id="btnClearScars" class="act universal">清除地面爪痕</button>
+          <button id="btnClearScars" class="act universal">清除地面痕跡</button>
         </div>
       </div>
     </div>
@@ -506,15 +514,21 @@
       </div>
       <div class="panel" style="justify-content: space-between;">
         <div style="display:flex; flex-direction:column; gap:8px;">
-          <div class="panel-title">Animation &amp; Orientation Inspector</div>
+          <div class="panel-title">
+            <span>Hero &amp; Animation Inspector</span>
+            <select id="studioHeroSelect" class="act-select">
+              <option value="tai" selected>1.泰 (Tai)</option>
+              <option value="abyss_claw">0.駭爪 (Abyss Claw)</option>
+            </select>
+          </div>
           <div class="btn-row" id="animSwitcherRow">
             <button class="act skill active-opt" data-anim="idle">idle</button>
             <button class="act skill" data-anim="move">move</button>
             <button class="act skill" data-anim="atk">atk</button>
-            <button class="act skill" data-anim="empAtk">empAtk (強普)</button>
-            <button class="act skill" data-anim="s1">s1 (突進)</button>
-            <button class="act skill" data-anim="s2">s2 (跳斬)</button>
-            <button class="act skill" data-anim="s3">s3 (巨爪大招)</button>
+            <button class="act skill" data-anim="empAtk">empAtk</button>
+            <button class="act skill" data-anim="s1">s1</button>
+            <button class="act skill" data-anim="s2">s2</button>
+            <button class="act skill" data-anim="s3">s3</button>
           </div>
           <div class="btn-row">
             <button id="btnStudioPlayPause" class="act">⏸ Pause</button>
@@ -545,7 +559,7 @@
             <button id="btnStudioGoogleSites" class="gsite-export-top">🌐 Export to Google Sites</button>
           </div>
           <div class="legend">
-            匯出的 Google Sites 程式碼包含完整的 <strong>AI Bot 對戰、P to P 雙人同屏、Practice 練習場與角色工作室</strong>，單一 HTML 檔案零外部依賴。
+            匯出的 Google Sites 程式碼包含完整的 <strong>0.駭爪 &amp; 1.泰 雙角色、AI Bot 對戰、P to P 雙人同屏、Practice 練習場與角色工作室</strong>，單一 HTML 檔案零外部依賴。
           </div>
         </div>
       </div>
@@ -555,7 +569,7 @@
   <div class="modal-backdrop hidden" id="gsiteModal">
     <div class="modal-card">
       <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3>🌐 Exported for Google Sites (AI Bot + P2P + Practice + Studio)</h3>
+        <h3>🌐 Exported for Google Sites (0.駭爪 + 1.泰 Full Build)</h3>
         <button class="act" id="btnCloseModal">✕ Close</button>
       </div>
       <ol>
@@ -573,12 +587,12 @@
   <div class="toast" id="toast">Copied!</div>
   <script>
     // =========================================================================
-    // 1. PURE STATELESS ~80° TOP-DOWN RENDERERS (TIER 2 HERO ART)
+    // 1. PURE STATELESS ~80° TOP-DOWN RENDERERS (0.駭爪 & 1.泰)
     // =========================================================================
     function renderHeroTopDown(ctx, size, animState, phaseT, options = {}) {
       const heroId = options.heroId || 'abyss_claw';
-      if (heroId === 'blaze_striker') {
-        renderBlazeStrikerTopDown(ctx, size, animState, phaseT, options);
+      if (heroId === 'tai') {
+        renderTaiTopDown(ctx, size, animState, phaseT, options);
         return;
       }
       const z = options.zHeight || 0;
@@ -589,7 +603,7 @@
       const scale = (size / 96) * (1 + z * 0.35);
       ctx.save();
       ctx.translate(size * 0.5, size * 0.5);
-      // Layer 0: Ground Telemetry (Shadow + Team Ring + Directional Chevron)
+      // Layer 0: Ground Telemetry
       if (!options.ghostTint && !options.noGroundRing) {
         const shadowScale = (size / 96) * (1 - z * 0.42);
         ctx.fillStyle = 'rgba(0, 0, 0, 0.46)';
@@ -615,7 +629,6 @@
       }
       if (options.facingAngle !== undefined) ctx.rotate(options.facingAngle);
       ctx.scale(scale, scale);
-      // Compute L/R Arm & Claw Swing Angles
       let leftSwing = 0, rightSwing = 0, leftExt = 0, rightExt = 0;
       if (animState === 'move') {
         const stride = Math.sin(phaseT * Math.PI * 2);
@@ -635,7 +648,6 @@
           leftExt = Math.sin(localT * Math.PI) * 12;
         }
       } else if (animState === 'empAtk') {
-        // 強普: Dual-claw simultaneous forward slash
         const snap = Math.sin(phaseT * Math.PI);
         rightSwing = 0.85 - snap * 1.25;
         leftSwing = -0.85 + snap * 1.25;
@@ -646,7 +658,6 @@
         rightSwing = 0.45; leftSwing = -0.45;
         rightExt = dashT * 10; leftExt = dashT * 10;
       } else if (animState === 's3') {
-        // 大技能: Giant claws Right -> Left -> Uppercut (上勾拳)
         const stage = options.ultStage || (phaseT < 0.34 ? 'right' : phaseT < 0.67 ? 'left' : 'uppercut');
         const localT = (phaseT * 3) % 1;
         const s = Math.sin(localT * Math.PI);
@@ -659,24 +670,20 @@
           rightExt = s * 24; leftExt = s * 24;
         }
       }
-      // Layer 1: Stride Feet
       if (animState === 'move') {
         const stride = Math.sin(phaseT * Math.PI * 2) * 9;
         ctx.fillStyle = '#1e1b4b';
         ctx.beginPath(); ctx.ellipse(stride, -11, 7, 4.5, 0, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.ellipse(-stride, 11, 7, 4.5, 0, 0, Math.PI * 2); ctx.fill();
       }
-      // Layer 2: Torso & Dark Violet Assassin Coat
       ctx.fillStyle = options.ghostTint ? '#a855f7' : '#1e1633';
       ctx.strokeStyle = '#090712';
       ctx.lineWidth = 2.5;
       ctx.beginPath();
       ctx.ellipse(-2, 0, 16, 21, 0, 0, Math.PI * 2);
       ctx.fill(); ctx.stroke();
-      // Layer 3: Articulated Arms & 3-Pronged Neon Claws
       drawClawGauntlet(ctx, 4, -18, leftSwing, leftExt, -1, clawScale, glowing);
       drawClawGauntlet(ctx, 4, 18, rightSwing, rightExt, 1, clawScale, glowing);
-      // Layer 4: ~80° Head, Peeking Glowing Eyes & Spiky Hair Crown
       if (!options.ghostTint) {
         ctx.fillStyle = '#fed7aa';
         ctx.beginPath();
@@ -697,7 +704,6 @@
         ctx.closePath();
         ctx.fill(); ctx.stroke();
       }
-      // Layer 5: 2D Dynamic Purple Rim Glow
       if (glowing && !options.ghostTint) {
         ctx.save();
         ctx.globalCompositeOperation = 'lighter';
@@ -741,54 +747,200 @@
       }
       ctx.restore();
     }
-    // Rival Archetype (#1 炎拳學長 Blaze Striker) — Demonstrates Tier 1 Universal VFX reuse!
-    function renderBlazeStrikerTopDown(ctx, size, animState, phaseT, options = {}) {
+
+    // =========================================================================
+    // NEW HERO: 1.泰 (TAI) — ~80° TOP-DOWN RENDERER (Crimson Hair, Forehead Diamond, Orange Tee, Red Cape, Flame Fists)
+    // =========================================================================
+    function renderTaiTopDown(ctx, size, animState, phaseT, options = {}) {
       const z = options.zHeight || 0;
-      const team = options.team || 'crimson';
+      const team = options.team || 'cyan';
+      const hand = options.hand || 'right';
+      const ultActive = Boolean(options.ultActive || animState === 's3');
       const scale = (size / 96) * (1 + z * 0.35);
+
       ctx.save();
       ctx.translate(size * 0.5, size * 0.5);
-      const shadowScale = (size / 96) * (1 - z * 0.42);
-      ctx.fillStyle = 'rgba(0,0,0,0.46)';
-      ctx.beginPath();
-      ctx.ellipse(0, 6 * (size / 96), 26 * shadowScale, 20 * shadowScale, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.save();
-      if (options.facingAngle !== undefined) ctx.rotate(options.facingAngle);
-      const ringColor = team === 'crimson' ? '#fb7185' : '#22d3ee';
-      ctx.strokeStyle = ringColor;
-      ctx.lineWidth = 2.5 * (size / 96);
-      ctx.beginPath(); ctx.arc(0, 0, 30 * (size / 96), 0, Math.PI * 2); ctx.stroke();
-      ctx.fillStyle = ringColor;
-      ctx.beginPath();
-      ctx.moveTo(38 * (size / 96), 0);
-      ctx.lineTo(31 * (size / 96), -6 * (size / 96));
-      ctx.lineTo(31 * (size / 96), 6 * (size / 96));
-      ctx.closePath(); ctx.fill();
-      ctx.restore();
+
+      // Layer 0: Ground Telemetry
+      if (!options.ghostTint && !options.noGroundRing) {
+        const shadowScale = (size / 96) * (1 - z * 0.42);
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.46)';
+        ctx.beginPath();
+        ctx.ellipse(0, 6 * (size / 96), 26 * shadowScale, 20 * shadowScale, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.save();
+        if (options.facingAngle !== undefined) ctx.rotate(options.facingAngle);
+        const ringColor = team === 'crimson' ? '#fb7185' : '#22d3ee';
+        ctx.strokeStyle = ringColor;
+        ctx.lineWidth = Math.max(2, 2.5 * (size / 96));
+        ctx.beginPath();
+        ctx.arc(0, 0, 30 * (size / 96), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.fillStyle = ringColor;
+        ctx.beginPath();
+        ctx.moveTo(38 * (size / 96), 0);
+        ctx.lineTo(31 * (size / 96), -6 * (size / 96));
+        ctx.lineTo(31 * (size / 96), 6 * (size / 96));
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
       if (options.facingAngle !== undefined) ctx.rotate(options.facingAngle);
       ctx.scale(scale, scale);
-      const punch = animState !== 'idle' && animState !== 'move' ? Math.sin(phaseT * Math.PI) * 14 : 0;
-      // Jacket
-      ctx.fillStyle = '#7c2d12';
-      ctx.strokeStyle = '#090712';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.ellipse(-2, 0, 17, 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      // Blazing Gauntlets
-      ctx.fillStyle = '#f97316';
-      ctx.beginPath(); ctx.arc(12 + punch, -17, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(12 + (options.hand === 'left' ? 0 : punch), 17, 7.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      // Headband & Hair
-      ctx.fillStyle = '#fed7aa';
-      ctx.beginPath(); ctx.arc(5, 0, 11, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#ea580c';
-      ctx.beginPath(); ctx.arc(-2, 0, 13, Math.PI * 0.45, Math.PI * 1.55); ctx.fill(); ctx.stroke();
-      ctx.strokeStyle = '#facc15'; ctx.lineWidth = 3;
-      ctx.beginPath(); ctx.arc(2, 0, 11.5, -0.9, 0.9); ctx.stroke();
+
+      // Layer 1: Stride Feet (Pale skin + tattered dark grey shorts hem)
+      if (animState === 'move') {
+        const stride = Math.sin(phaseT * Math.PI * 2) * 9;
+        ctx.fillStyle = '#fde6d8';
+        ctx.strokeStyle = '#18181b';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.ellipse(stride, -10, 7, 4.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(-stride, 10, 7, 4.5, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+
+      // Layer 2: Flowing Crimson Cape behind torso
+      if (!options.ghostTint) {
+        const flutter = Math.sin(phaseT * Math.PI * 4) * 2.5;
+        ctx.fillStyle = '#dc2626';
+        ctx.strokeStyle = '#18181b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(-4, -17);
+        ctx.quadraticCurveTo(-22, -23 + flutter, -26, -13);
+        ctx.lineTo(-20, 0);
+        ctx.lineTo(-26, 13);
+        ctx.quadraticCurveTo(-22, 23 - flutter, -4, 17);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      }
+
+      // Layer 3: Orange T-Shirt Torso
+      ctx.fillStyle = options.ghostTint ? '#f97316' : '#f59e0b';
+      ctx.strokeStyle = '#18181b';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.ellipse(-2, 0, 15.5, 20.5, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+
+      // Layer 4: Arms & Fists (Crossed arms in idle, blazing punch in atk/s1/s2/s3)
+      const isPunching = animState === 'atk' || animState === 'empAtk' || animState === 's1' || animState === 's2' || animState === 's3';
+      if (!isPunching && animState !== 'move') {
+        // Signature Crossed-Arms Pose from Reference Art
+        ctx.fillStyle = '#fde6d8';
+        ctx.strokeStyle = '#18181b';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(4, -16, 11, 22, 5); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.roundRect(6, -6, 11, 22, 5); ctx.fill(); ctx.stroke();
+      } else {
+        const punchExt = isPunching ? Math.sin(phaseT * Math.PI) * 19 : 0;
+        const leftExt = (animState === 's1' || animState === 's3' || hand === 'left') ? punchExt : (animState === 'move' ? Math.sin(phaseT * Math.PI * 2) * 5 : 0);
+        const rightExt = (animState === 's1' || animState === 's3' || hand === 'right' || animState === 's2') ? punchExt : (animState === 'move' ? -Math.sin(phaseT * Math.PI * 2) * 5 : 0);
+
+        // Left Arm & Fist
+        ctx.fillStyle = '#fde6d8';
+        ctx.strokeStyle = '#18181b';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(11 + leftExt, -16, 6.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Right Arm & Fist
+        ctx.beginPath(); ctx.arc(11 + rightExt, 16, 6.8, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Basic Attack / Skill Fire-Wrapped Fist Aura
+        if (isPunching) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const activeY = (animState === 's1' || animState === 's3') ? 0 : (hand === 'left' ? -16 : 16);
+          const activeX = 14 + punchExt;
+          const grad = ctx.createRadialGradient(activeX, activeY, 2, activeX, activeY, 18);
+          grad.addColorStop(0, '#fef08a');
+          grad.addColorStop(0.5, '#f97316');
+          grad.addColorStop(1, 'rgba(220, 38, 38, 0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.arc(activeX, activeY, 18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      }
+
+      // Layer 5: ~80° Head, Forehead Diamond Mark, Red Cheek Lines & Spiky Crimson Hair
+      if (!options.ghostTint) {
+        // Face
+        ctx.fillStyle = '#fde6d8';
+        ctx.beginPath();
+        ctx.ellipse(6, 0, 11, 11, 0, -Math.PI * 0.48, Math.PI * 0.48);
+        ctx.fill();
+
+        // Calm half-lidded eyes + red under-eye markings
+        ctx.fillStyle = '#18181b';
+        ctx.fillRect(10.5, -6.5, 3, 2.5);
+        ctx.fillRect(10.5, 4, 3, 2.5);
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(9, -7.5); ctx.lineTo(9, -4); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(9, 4); ctx.lineTo(9, 7.5); ctx.stroke();
+
+        // Forehead Diamond Emblem
+        ctx.fillStyle = '#fbbf24';
+        ctx.strokeStyle = '#18181b';
+        ctx.lineWidth = 1.1;
+        ctx.beginPath();
+        ctx.moveTo(14.5, 0);
+        ctx.lineTo(12, -2.2);
+        ctx.lineTo(9.5, 0);
+        ctx.lineTo(12, 2.2);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Spiky Crimson Hair Crown
+        ctx.fillStyle = '#dc2626';
+        ctx.strokeStyle = '#18181b';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(11, -7);
+        ctx.lineTo(15, -13);
+        ctx.lineTo(5, -12);
+        ctx.lineTo(8, -20);
+        ctx.lineTo(-2, -16);
+        ctx.lineTo(-8, -21);
+        ctx.lineTo(-11, -11);
+        ctx.lineTo(-19, -8);
+        ctx.lineTo(-14, 0);
+        ctx.lineTo(-19, 8);
+        ctx.lineTo(-11, 11);
+        ctx.lineTo(-8, 21);
+        ctx.lineTo(-2, 16);
+        ctx.lineTo(8, 20);
+        ctx.lineTo(5, 12);
+        ctx.lineTo(15, 13);
+        ctx.lineTo(11, 7);
+        ctx.lineTo(6, 0);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+      }
+
+      // Layer 6: Ultimate Flame Chains Wrapped Around Body
+      if (ultActive && !options.ghostTint) {
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.strokeStyle = '#fb923c';
+        ctx.shadowColor = '#ea580c';
+        ctx.shadowBlur = 10;
+        ctx.lineWidth = 2.2;
+        for (let r = -14; r <= 14; r += 7) {
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 18, 22, r * 0.06 + phaseT * 2, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
       ctx.restore();
     }
+
     // =========================================================================
-    // 2. GAME STATE & MODE MANAGEMENT (EXPANDED ARENA + CAMERA + AI BOT / P2P / PRACTICE / STUDIO)
+    // 2. GAME STATE & MODE MANAGEMENT
     // =========================================================================
     const arenaCanvas = document.getElementById('arenaCanvas');
     const actx = arenaCanvas.getContext('2d');
@@ -796,12 +948,11 @@
     const WORLD_W = 2400, WORLD_H = 1440;
     let camX = 0, camY = 0;
 
-    // Persistent Battle-Scar RenderTexture (Tier 1 Universal Floor Decals across full arena)
     const scarCanvas = document.createElement('canvas');
     scarCanvas.width = WORLD_W; scarCanvas.height = WORLD_H;
     const scarCtx = scarCanvas.getContext('2d');
     let currentMode = 'bot'; // 'bot' | 'p2p' | 'practice' | 'studio'
-    let tabletopLayout = 'side'; // 'side' | 'tabletop180' | 'tabletop90'
+    let tabletopLayout = 'side';
     let showHitbox = false;
     let showBotIntent = false;
     let zeroCooldowns = false;
@@ -815,15 +966,24 @@
     const keys = {};
     let mouse = { x: WORLD_W * 0.55, y: WORLD_H * 0.5, active: false };
     const touchMove = { p1: { x: 0, y: 0 }, p2: { x: 0, y: 0 } };
+
     function createFighter(id, heroId, team, x, y, angle) {
+      const baseHp = heroId === 'tai' ? 2600 : 2400;
       return {
         id, heroId, team,
         x, y, angle, zHeight: 0, radius: 26,
-        hp: 2400, maxHp: 2400,
+        hp: baseHp, maxHp: baseHp,
+        isMoving: false,
         atkHand: 'right',
         hasEmpoweredAtk: false,
         empoweredTimer: 0,
         giantClawScale: 1.0,
+        // 1.泰 Specific Passive & Ultimate States
+        passiveHealTimer: 1.2,
+        passiveSparks: [0, 1.25, 2.5, 3.75, 5.0],
+        ultActiveTimer: 0,
+        ultDragonAngle: 0,
+        ultDragonHitCd: 0,
         animState: 'idle',
         animHand: 'right',
         ultStage: 'right',
@@ -832,7 +992,6 @@
         cd: { atk: 0, s1: 0, s2: 0, s3: 0 },
         dash: null,
         scheduledHits: [],
-        // Tier 1 Universal Status & VFX properties (zero hero duplication)
         hitFlashTimer: 0,
         squashTimer: 0,
         stunTimer: 0,
@@ -848,22 +1007,29 @@
         botMoveAngle: angle,
       };
     }
-    let p1 = createFighter('p1', 'abyss_claw', 'cyan', WORLD_W * 0.35, WORLD_H * 0.5, 0);
+
+    let p1 = createFighter('p1', 'tai', 'cyan', WORLD_W * 0.35, WORLD_H * 0.5, 0);
     let p2 = createFighter('p2', 'abyss_claw', 'crimson', WORLD_W * 0.65, WORLD_H * 0.5, Math.PI);
-    const vfxList = [], projectiles = [], particles = [], afterimages = [], popups = [];
+    const vfxList = [], projectiles = [], zones = [], particles = [], afterimages = [], popups = [];
+
     function resetMatch(keepScore = false) {
       if (!keepScore) { p1Wins = 0; p2Wins = 0; roundNum = 1; }
       matchOver = false;
       roundTime = 90;
-      vfxList.length = 0; projectiles.length = 0; particles.length = 0; afterimages.length = 0; popups.length = 0;
+      vfxList.length = 0; projectiles.length = 0; zones.length = 0;
+      particles.length = 0; afterimages.length = 0; popups.length = 0;
       scarCtx.clearRect(0, 0, WORLD_W, WORLD_H);
+
+      const p1Hero = document.getElementById('p1HeroSelect').value;
       const rivalHero = currentMode === 'bot'
         ? document.getElementById('rivalHeroSelect').value
         : currentMode === 'p2p'
           ? document.getElementById('p2HeroSelect').value
           : 'abyss_claw';
-      p1 = createFighter('p1', 'abyss_claw', 'cyan', WORLD_W * 0.35, WORLD_H * 0.5, 0);
+
+      p1 = createFighter('p1', p1Hero, 'cyan', WORLD_W * 0.35, WORLD_H * 0.5, 0);
       p2 = createFighter('p2', rivalHero, 'crimson', WORLD_W * 0.65, WORLD_H * 0.5, Math.PI);
+
       if (currentMode === 'practice') {
         p1.maxHp = 9999; p1.hp = 9999;
         p2.maxHp = 3000; p2.hp = 3000;
@@ -873,17 +1039,47 @@
       document.getElementById('matchBanner').classList.add('hidden');
       updateHudLabels();
     }
+
+    function heroDisplayName(heroId) {
+      return heroId === 'tai' ? '1.泰' : '0.駭爪';
+    }
+
     function updateHudLabels() {
-      const p2HeroName = p2.heroId === 'blaze_striker' ? '#1 炎拳學長' : '0.駭爪';
-      document.getElementById('p1NameLabel').textContent = 'P1: 0.駭爪 (Cyan)';
+      const p1Name = heroDisplayName(p1.heroId);
+      const p2Name = heroDisplayName(p2.heroId);
+      document.getElementById('p1NameLabel').textContent = `P1: ${p1Name} (Cyan)`;
       if (currentMode === 'bot') {
-        document.getElementById('p2NameLabel').textContent = `AI BOT: ${p2HeroName}`;
+        document.getElementById('p2NameLabel').textContent = `AI BOT: ${p2Name}`;
       } else if (currentMode === 'p2p') {
-        document.getElementById('p2NameLabel').textContent = `P2: ${p2HeroName}`;
+        document.getElementById('p2NameLabel').textContent = `P2: ${p2Name}`;
       } else {
         document.getElementById('p2NameLabel').textContent = 'TARGET DUMMY (Tier 1 VFX)';
       }
+
+      // Dynamically update P1 skill bar descriptions to match chosen hero
+      const isTai = p1.heroId === 'tai';
+      const skillBtns = [document.getElementById('btnAtk'), document.getElementById('btnS1'), document.getElementById('btnS2'), document.getElementById('btnS3')];
+      skillBtns.forEach((b) => b.classList.toggle('fire-theme', isTai));
+
+      if (isTai) {
+        document.getElementById('p1SkillPanelTitle').textContent = 'P1 (1.泰) Signature Moves — 炎龍火拳';
+        document.getElementById('btnAtk').textContent = '普攻：火焰包裹重拳 (Click / J / F)';
+        document.getElementById('btnS1').textContent = '一技能：熔岩深淵+中心吸入 (Q / G)';
+        document.getElementById('btnS2').textContent = '二技能：炎龍撲擊 / 靜止火域 (E / H)';
+        document.getElementById('btnS3').textContent = '大技能：炎鏈護盾+盤旋火龍 (Space / R)';
+        document.getElementById('controlsHintText').innerHTML =
+          '<span class="tag fire">被動</span>小型火花環繞並鑽入體內恢復生命；<span class="tag fire">靜止二技</span>站立不動施放二技能時，火龍頭命中後會在落點形成持續噴發小型火焰的圓形火域！';
+      } else {
+        document.getElementById('p1SkillPanelTitle').textContent = 'P1 (0.駭爪) Signature Moves — 暗影利爪';
+        document.getElementById('btnAtk').textContent = '普攻 / 強普 (Click / J / F)';
+        document.getElementById('btnS1').textContent = '一技能：突進+紫光強普 (Q / G)';
+        document.getElementById('btnS2').textContent = '二技能：跳斬 右→左→右 (E / H)';
+        document.getElementById('btnS3').textContent = '大技能：三段抓擊 -400×3+暈眩 (Space / R)';
+        document.getElementById('controlsHintText').innerHTML =
+          '<span class="tag">P1</span>WASD 移動 + 滑鼠瞄準 | <span class="tag">強普</span>一技能後雙爪前抓並在敵人身上留下紫色螢光抓痕；<span class="tag">大技能</span>三段抓擊 (-400 → 暈眩 → -400 → -400)。';
+      }
     }
+
     // =========================================================================
     // 3. MODE SWITCHER & GOOGLE SITES EXPORT HANDLERS
     // =========================================================================
@@ -901,16 +1097,10 @@
         const showP2Touch = currentMode === 'p2p' && tabletopLayout !== 'side';
         document.getElementById('p2JoyZone').classList.toggle('hidden', !showP2Touch);
         document.getElementById('p2SkillZone').classList.toggle('hidden', !showP2Touch);
-        if (currentMode === 'p2p') {
-          document.getElementById('controlsHintText').innerHTML =
-            '<span class="tag">P1</span>WASD + F(普攻) G(一技) H(二技) R(大招) | <span class="tag">P2</span>方向鍵 + U/Num1(普攻) I/Num2(一技) O/Num3(二技) P/Num0(大招) 或切換 iPad 雙人觸控！';
-        } else {
-          document.getElementById('controlsHintText').innerHTML =
-            '<span class="tag">P1</span>WASD 移動 + 滑鼠瞄準 (或移動自動朝向) | <span class="tag">強普</span>一技能後雙爪前抓並在敵人身上留下紫色螢光抓痕；<span class="tag">大技能</span>三段抓擊 (-400 → 暈眩 → -400 → -400) 搭配清晰撕裂爪痕。';
-        }
         if (!isStudio) resetMatch(false);
       };
     });
+    document.getElementById('p1HeroSelect').onchange = () => resetMatch(false);
     document.getElementById('botDiffSelect').onchange = () => resetMatch(false);
     document.getElementById('rivalHeroSelect').onchange = () => resetMatch(false);
     document.getElementById('p2HeroSelect').onchange = () => resetMatch(false);
@@ -932,7 +1122,6 @@
       e.target.textContent = `判定圈 (Hitbox): ${showHitbox ? 'ON' : 'OFF'}`;
     };
     document.getElementById('btnClearScars').onclick = () => scarCtx.clearRect(0, 0, WORLD_W, WORLD_H);
-    // Practice Mode Controls
     document.getElementById('btnPracStun').onclick = () => { if (p2.koTimer <= 0) p2.stunTimer = 2.4; };
     document.getElementById('btnPracKo').onclick = () => { if (p2.koTimer <= 0) triggerFighterKO(p2, p1); };
     document.getElementById('btnPracNoCd').onclick = (e) => {
@@ -943,45 +1132,26 @@
       practiceDummyAi = !practiceDummyAi;
       e.target.textContent = `木樁移動反擊: ${practiceDummyAi ? 'ON' : 'OFF'}`;
     };
-    // =========================================================================
-    // 4. INPUT BINDINGS (KEYBOARD, MOUSE & DUAL-IPAD MULTI-TOUCH)
-    // =========================================================================
-    function bindTouchSkillButton(btnId, fn) {
-        const el = document.getElementById(btnId);
-        el.style.touchAction = 'none';
-        el.addEventListener('pointerdown', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        fn();
-        });
-    }   
-function bindTouchSkillButton(btnId, fn) {
-  const el = document.getElementById(btnId);
-  el.style.touchAction = 'none';
-  el.addEventListener('pointerdown', (e) => {
-    e.preventDefault();
-    e.stopPropagation();
-    fn();
-  });
-}
 
-bindTouchSkillButton('tP1Atk', () => castBasicAttack(p1, p2));
-bindTouchSkillButton('tP1S1', () => castSkill1(p1, p2));
-bindTouchSkillButton('tP1S2', () => castSkill2(p1, p2));
-bindTouchSkillButton('tP1S3', () => castSkill3(p1, p2));
-bindTouchSkillButton('tP2Atk', () => castBasicAttack(p2, p1));
-bindTouchSkillButton('tP2S1', () => castSkill1(p2, p1));
-bindTouchSkillButton('tP2S2', () => castSkill2(p2, p1));
-bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
-
-bindTouchSkillButton('tP1Atk', () => castBasicAttack(p1, p2));
-bindTouchSkillButton('tP1S1', () => castSkill1(p1, p2));
-bindTouchSkillButton('tP1S2', () => castSkill2(p1, p2));
-bindTouchSkillButton('tP1S3', () => castSkill3(p1, p2));
-bindTouchSkillButton('tP2Atk', () => castBasicAttack(p2, p1));
-bindTouchSkillButton('tP2S1', () => castSkill1(p2, p1));
-bindTouchSkillButton('tP2S2', () => castSkill2(p2, p1));
-bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
+    // =========================================================================
+    // 4. INPUT BINDINGS
+    // =========================================================================
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+      if (currentMode === 'studio') return;
+      if (k === 'j' || k === 'f') castBasicAttack(p1, p2);
+      if (k === 'q' || k === 'g') castSkill1(p1, p2);
+      if (k === 'e' || k === 'h') castSkill2(p1, p2);
+      if (k === ' ' || k === 'r') { e.preventDefault(); castSkill3(p1, p2); }
+      if (currentMode === 'p2p') {
+        if (k === 'u' || k === ',' || e.code === 'Numpad1') castBasicAttack(p2, p1);
+        if (k === 'i' || k === '.' || e.code === 'Numpad2') castSkill1(p2, p1);
+        if (k === 'o' || k === '/' || e.code === 'Numpad3') castSkill2(p2, p1);
+        if (k === 'p' || k === 'enter' || e.code === 'Numpad0') castSkill3(p2, p1);
+      }
+    });
+    window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
     arenaCanvas.addEventListener('mousemove', (e) => {
       const rect = arenaCanvas.getBoundingClientRect();
       mouse.x = ((e.clientX - rect.left) / rect.width) * W + camX;
@@ -994,7 +1164,6 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         castBasicAttack(p1, p2);
       }
     });
-    // On-screen buttons
     document.getElementById('btnAtk').onclick = () => castBasicAttack(p1, p2);
     document.getElementById('btnS1').onclick = () => castSkill1(p1, p2);
     document.getElementById('btnS2').onclick = () => castSkill2(p1, p2);
@@ -1007,6 +1176,7 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
     document.getElementById('tP2S1').onclick = () => castSkill1(p2, p1);
     document.getElementById('tP2S2').onclick = () => castSkill2(p2, p1);
     document.getElementById('tP2S3').onclick = () => castSkill3(p2, p1);
+
     function bindTouchJoystick(padId, knobId, playerKey, invert180) {
       const pad = document.getElementById(padId);
       const knob = document.getElementById(knobId);
@@ -1016,9 +1186,7 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         pad.setPointerCapture(activeId);
         updateKnob(e);
       });
-      pad.addEventListener('pointermove', (e) => {
-        if (e.pointerId === activeId) updateKnob(e);
-      });
+      pad.addEventListener('pointermove', (e) => { if (e.pointerId === activeId) updateKnob(e); });
       const resetKnob = (e) => {
         if (e.pointerId === activeId) {
           activeId = null;
@@ -1046,6 +1214,7 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
     }
     bindTouchJoystick('p1Pad', 'p1Knob', 'p1', false);
     bindTouchJoystick('p2Pad', 'p2Knob', 'p2', true);
+
     function aimAtMouse(fighter) {
       if (currentMode === 'p2p' || !mouse.active) return;
       fighter.angle = Math.atan2(mouse.y - fighter.y, mouse.x - fighter.x);
@@ -1055,8 +1224,9 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         attacker.angle = Math.atan2(target.y - attacker.y, target.x - attacker.x);
       }
     }
+
     // =========================================================================
-    // 5. COMBAT EXECUTION ENGINE (0.駭爪 & #1 炎拳學長)
+    // 5. COMBAT EXECUTION ENGINE (0.駭爪 & 1.泰)
     // =========================================================================
     function canAct(f) {
       return !matchOver && f.hp > 0 && f.koTimer <= 0 && f.stunTimer <= 0;
@@ -1067,25 +1237,41 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
       f.animTime = 0;
       f.animDuration = duration;
     }
+
     function castBasicAttack(attacker, target) {
       if (!canAct(attacker) || attacker.cd.atk > 0) return;
       if (attacker.id === 'p1' && currentMode !== 'p2p' && mouse.active) aimAtMouse(attacker);
       else autoAimTarget(attacker, target);
       attacker.cd.atk = zeroCooldowns ? 0.16 : 0.42;
-      if (attacker.heroId === 'blaze_striker') {
+
+      // 1.泰 — 普攻: 拳頭被爆起火焰完全包裹，命中時微量火花在敵人身上爆開
+      if (attacker.heroId === 'tai') {
         const hand = attacker.atkHand;
         attacker.atkHand = hand === 'right' ? 'left' : 'right';
-        startAnim(attacker, 'atk', hand, 0.28);
+        startAnim(attacker, 'atk', hand, 0.30);
         attacker.scheduledHits.push({
           delay: 0.08,
           fn: () => {
-            vfxList.push({ type: 'fire_arc', x: attacker.x, y: attacker.y, angle: attacker.angle, life: 0.28, maxLife: 0.28 });
-            applyMeleeHit(attacker, target, 130, Math.PI * 0.68, 230, { color: '#fb923c', particleCount: 7, shake: 2 });
+            vfxList.push({
+              type: 'tai_flame_punch',
+              x: attacker.x + Math.cos(attacker.angle) * 32,
+              y: attacker.y + Math.sin(attacker.angle) * 32,
+              angle: attacker.angle,
+              life: 0.28,
+              maxLife: 0.28,
+            });
+            applyMeleeHit(attacker, target, 128, Math.PI * 0.68, 225, {
+              color: '#f97316',
+              secondaryColor: '#fde047',
+              particleCount: 10,
+              shake: 3,
+            });
           },
         });
         return;
       }
-      // 0.駭爪 — 強普 (Empowered Dual-Claw Forward Slash + Fluorescent Enemy Claw Marks)
+
+      // 0.駭爪 — 強普
       if (attacker.hasEmpoweredAtk) {
         attacker.hasEmpoweredAtk = false;
         attacker.empoweredTimer = 0;
@@ -1104,7 +1290,8 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         });
         return;
       }
-      // 0.駭爪 — 普攻 (Alternating R / L Single-Claw Sweep)
+
+      // 0.駭爪 — 普攻
       const hand = attacker.atkHand;
       attacker.atkHand = hand === 'right' ? 'left' : 'right';
       startAnim(attacker, 'atk', hand, 0.28);
@@ -1117,26 +1304,40 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         },
       });
     }
+
     function castSkill1(attacker, target) {
       if (!canAct(attacker) || attacker.cd.s1 > 0) return;
       if (attacker.id === 'p1' && currentMode !== 'p2p' && mouse.active) aimAtMouse(attacker);
       else autoAimTarget(attacker, target);
-      attacker.cd.s1 = zeroCooldowns ? 0.75 : 3.6;
-      if (attacker.heroId === 'blaze_striker') {
-        startAnim(attacker, 's1', 'right', 0.28);
-        projectiles.push({
-          ownerId: attacker.id,
-          x: attacker.x + Math.cos(attacker.angle) * 32,
-          y: attacker.y + Math.sin(attacker.angle) * 32,
-          vx: Math.cos(attacker.angle) * 620,
-          vy: Math.sin(attacker.angle) * 620,
-          radius: 16,
-          damage: 290,
-          life: 1.4,
+      attacker.cd.s1 = zeroCooldowns ? 0.75 : 4.2;
+
+      // 1.泰 — 一技能: 向下揮拳，大地碎裂，紅橙火焰深淵持續將範圍內敵人吸入中心，腳下出現小型漩渦
+      if (attacker.heroId === 'tai') {
+        startAnim(attacker, 's1', 'right', 0.36);
+        const cx = clamp(attacker.x + Math.cos(attacker.angle) * 145, 140, WORLD_W - 140);
+        const cy = clamp(attacker.y + Math.sin(attacker.angle) * 145, 140, WORLD_H - 140);
+        attacker.scheduledHits.push({
+          delay: 0.11,
+          fn: () => {
+            shakeTimer = 0.24; shakeMag = Math.max(shakeMag, 8);
+            stampMagmaCrater(cx, cy, 155);
+            zones.push({
+              type: 'magma_abyss',
+              ownerId: attacker.id,
+              x: cx,
+              y: cy,
+              radius: 165,
+              life: 2.8,
+              maxLife: 2.8,
+              tickTimer: 0.2,
+              pullSpeed: 185,
+            });
+          },
         });
         return;
       }
-      // 0.駭爪 — 一技能: Forward Dash + Purple Claw Glow + Empowered ATK
+
+      // 0.駭爪 — 一技能
       attacker.hasEmpoweredAtk = true;
       attacker.empoweredTimer = 4.5;
       attacker.cd.atk = 0;
@@ -1149,26 +1350,39 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         elapsed: 0, duration: 0.17, arcZ: 0, afterimageTimer: 0,
       };
     }
+
     function castSkill2(attacker, target) {
       if (!canAct(attacker) || attacker.cd.s2 > 0) return;
       if (attacker.id === 'p1' && currentMode !== 'p2p' && mouse.active) aimAtMouse(attacker);
       else autoAimTarget(attacker, target);
-      attacker.cd.s2 = zeroCooldowns ? 0.95 : 5.2;
-      if (attacker.heroId === 'blaze_striker') {
-        const destX = clamp(attacker.x + Math.cos(attacker.angle) * 230, 50, WORLD_W - 50);
-        const destY = clamp(attacker.y + Math.sin(attacker.angle) * 230, 50, WORLD_H - 50);
+      attacker.cd.s2 = zeroCooldowns ? 0.95 : 5.0;
+
+      // 1.泰 — 二技能 & 靜止二技能: 火焰龍頭+火焰龍頸撲去，命中爆火花；若靜止施放，落點形成圓形火焰範圍不斷噴發小火焰
+      if (attacker.heroId === 'tai') {
+        const isStationary = !attacker.isMoving && !attacker.dash;
         startAnim(attacker, 's2', 'right', 0.34);
-        attacker.dash = { startX: attacker.x, startY: attacker.y, destX, destY, elapsed: 0, duration: 0.20, arcZ: 0.3, afterimageTimer: 0 };
         attacker.scheduledHits.push({
-          delay: 0.19,
+          delay: 0.09,
           fn: () => {
-            vfxList.push({ type: 'fire_arc', x: attacker.x, y: attacker.y, angle: attacker.angle, life: 0.34, maxLife: 0.34 });
-            applyMeleeHit(attacker, target, 135, Math.PI * 0.85, 260, { stunDuration: 1.15, color: '#f97316', particleCount: 14, shake: 6 });
+            projectiles.push({
+              type: 'fire_dragon_head',
+              ownerId: attacker.id,
+              stationaryZone: isStationary,
+              x: attacker.x + Math.cos(attacker.angle) * 42,
+              y: attacker.y + Math.sin(attacker.angle) * 42,
+              vx: Math.cos(attacker.angle) * 650,
+              vy: Math.sin(attacker.angle) * 650,
+              angle: attacker.angle,
+              radius: 26,
+              damage: 330,
+              life: 0.85,
+            });
           },
         });
         return;
       }
-      // 0.駭爪 — 二技能: Z-Leap + Right -> Left -> Right Rapid Slashes
+
+      // 0.駭爪 — 二技能
       const canLock = target && target.koTimer <= 0 && Math.hypot(target.x - attacker.x, target.y - attacker.y) < 380;
       const destX = canLock ? target.x - Math.cos(attacker.angle) * 44 : clamp(attacker.x + Math.cos(attacker.angle) * 230, 50, WORLD_W - 50);
       const destY = canLock ? target.y - Math.sin(attacker.angle) * 44 : clamp(attacker.y + Math.sin(attacker.angle) * 230, 50, WORLD_H - 50);
@@ -1194,26 +1408,33 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         });
       }
     }
+
     function castSkill3(attacker, target) {
       if (!canAct(attacker) || attacker.cd.s3 > 0) return;
       if (attacker.id === 'p1' && currentMode !== 'p2p' && mouse.active) aimAtMouse(attacker);
       else autoAimTarget(attacker, target);
       attacker.cd.s3 = zeroCooldowns ? 1.6 : 8.5;
-      if (attacker.heroId === 'blaze_striker') {
-        const destX = clamp(attacker.x + Math.cos(attacker.angle) * 250, 50, WORLD_W - 50);
-        const destY = clamp(attacker.y + Math.sin(attacker.angle) * 250, 50, WORLD_H - 50);
-        startAnim(attacker, 's3', 'both', 0.52);
-        attacker.dash = { startX: attacker.x, startY: attacker.y, destX, destY, elapsed: 0, duration: 0.24, arcZ: 1.0, afterimageTimer: 0 };
-        attacker.scheduledHits.push({
-          delay: 0.25,
-          fn: () => {
-            vfxList.push({ type: 'meteor_ring', x: attacker.x, y: attacker.y, angle: 0, life: 0.45, maxLife: 0.45 });
-            applyMeleeHit(attacker, target, 175, Math.PI * 2, 560, { knockupZ: 0.65, color: '#fb923c', particleCount: 24, shake: 11, hitstop: 4 });
-          },
+
+      // 1.泰 — 大技能: 火焰細鏈纏身 + 淡橙火焰圓形護盾 + 小型全身火龍持續圓周盤旋觸碰造成傷害
+      if (attacker.heroId === 'tai') {
+        startAnim(attacker, 's3', 'both', 0.42);
+        attacker.ultActiveTimer = 6.0;
+        attacker.ultDragonAngle = attacker.angle;
+        attacker.ultDragonHitCd = 0;
+        shakeTimer = 0.2; shakeMag = Math.max(shakeMag, 6);
+        vfxList.push({ type: 'meteor_ring', x: attacker.x, y: attacker.y, angle: 0, life: 0.45, maxLife: 0.45 });
+        popups.push({
+          x: attacker.x,
+          y: attacker.y - 54,
+          text: '炎龍護體！',
+          color: '#fdba74',
+          scale: 1.05,
+          life: 1.0,
         });
         return;
       }
-      // 0.駭爪 — 大技能: Paced claw strikes (-400 -> STUN -> -400 -> -400) without redundant "STUNNED HIT!" text
+
+      // 0.駭爪 — 大技能
       const canLock = target && target.koTimer <= 0 && Math.hypot(target.x - attacker.x, target.y - attacker.y) < 420;
       const destX = canLock ? target.x - Math.cos(attacker.angle) * 52 : clamp(attacker.x + Math.cos(attacker.angle) * 240, 50, WORLD_W - 50);
       const destY = canLock ? target.y - Math.sin(attacker.angle) * 52 : clamp(attacker.y + Math.sin(attacker.angle) * 240, 50, WORLD_H - 50);
@@ -1268,6 +1489,7 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
       }
       attacker.scheduledHits.push({ delay: 1.38, fn: () => { attacker.giantClawScale = 1.0; } });
     }
+
     function applyMeleeHit(attacker, target, range, arcRad, damage, opts = {}) {
       if (!target || target.koTimer > 0 || target.hp <= 0) return;
       const dx = target.x - attacker.x;
@@ -1279,9 +1501,11 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         dealDamage(attacker, target, damage, opts);
       }
     }
+
     function dealDamage(attacker, target, damage, opts = {}) {
-      target.hp = Math.max(0, target.hp - damage);
-      // Tier 1 Universal Hit Reactions (shared across all 56 heroes without asset duplication)
+      // 1.泰 Ultimate Flame Shield mitigates 30% incoming damage
+      const mitigated = (target.heroId === 'tai' && target.ultActiveTimer > 0) ? damage * 0.7 : damage;
+      target.hp = Math.max(0, target.hp - mitigated);
       target.hitFlashTimer = 0.14;
       target.squashTimer = 0.20;
       if (opts.stunDuration) target.stunTimer = Math.max(target.stunTimer, opts.stunDuration);
@@ -1293,6 +1517,7 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
       if (opts.shake) { shakeTimer = 0.16; shakeMag = Math.max(shakeMag, opts.shake); }
       if (opts.hitstop) hitstopFrames = opts.hitstop;
       const pColor = opts.color || '#c084fc';
+      const pSec = opts.secondaryColor || '#f0abfc';
       for (let i = 0; i < (opts.particleCount || 8); i++) {
         const a = Math.random() * Math.PI * 2;
         const spd = 65 + Math.random() * 195;
@@ -1300,7 +1525,7 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
           x: target.x, y: target.y,
           vx: Math.cos(a) * spd, vy: Math.sin(a) * spd,
           size: 2.5 + Math.random() * 3.5,
-          color: Math.random() > 0.35 ? pColor : '#f0abfc',
+          color: Math.random() > 0.35 ? pColor : pSec,
           life: 0.55, maxLife: 0.55,
         });
       }
@@ -1317,21 +1542,22 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
       popups.push({
         x: target.x + (Math.random() - 0.5) * 24,
         y: target.y - 38,
-        text: `-${Math.round(damage)}`,
-        color: opts.applyFluorescentMark || opts.knockupZ || damage === 400 ? '#f0abfc' : '#ffffff',
-        scale: damage === 400 || opts.knockupZ ? 1.3 : 1.0,
+        text: `-${Math.round(mitigated)}`,
+        color: opts.applyFluorescentMark || opts.knockupZ || damage >= 350 ? '#f0abfc' : '#ffffff',
+        scale: damage >= 350 || opts.knockupZ ? 1.28 : 1.0,
         life: 0.95,
       });
       if (target.hp <= 0) triggerFighterKO(target, attacker);
     }
+
     function triggerFighterKO(victim, killer) {
       victim.hp = 0;
       victim.koTimer = 0.65;
       victim.respawnTimer = 1.8;
       victim.stunTimer = 0;
       victim.fluorescentMarkTimer = 0;
+      victim.ultActiveTimer = 0;
       victim.scheduledHits.length = 0;
-      // Tier 1 Universal KO Neon Shard Dissolve + Floor Crater
       for (let i = 0; i < 30; i++) {
         const a = (Math.PI * 2 * i) / 30 + Math.random() * 0.2;
         const spd = 95 + Math.random() * 220;
@@ -1357,12 +1583,15 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         if (killer.id === 'p1') p1Wins++; else p2Wins++;
         const banner = document.getElementById('matchBanner');
         document.getElementById('bannerTitle').textContent =
-          killer.id === 'p1' ? '🏆 P1 (0.駭爪) VICTORY!' : `🏆 ${currentMode === 'bot' ? 'AI BOT' : 'P2'} VICTORY!`;
+          killer.id === 'p1'
+            ? `🏆 P1 (${heroDisplayName(p1.heroId)}) VICTORY!`
+            : `🏆 ${currentMode === 'bot' ? 'AI BOT' : 'P2'} (${heroDisplayName(p2.heroId)}) VICTORY!`;
         document.getElementById('bannerSub').textContent =
           `Score: P1 (${p1Wins}) — ${currentMode === 'bot' ? 'AI Bot' : 'P2'} (${p2Wins})`;
         banner.classList.remove('hidden');
       }
     }
+
     function stampClawScar(x, y, angle, heavy) {
       scarCtx.save();
       scarCtx.translate(x, y);
@@ -1377,8 +1606,25 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
       }
       scarCtx.restore();
     }
+
+    function stampMagmaCrater(x, y, radius) {
+      scarCtx.save();
+      scarCtx.translate(x, y);
+      scarCtx.strokeStyle = 'rgba(234, 88, 12, 0.35)';
+      scarCtx.lineWidth = 2.6;
+      for (let i = 0; i < 8; i++) {
+        const a = (Math.PI * 2 * i) / 8 + 0.2;
+        scarCtx.beginPath();
+        scarCtx.moveTo(Math.cos(a) * 14, Math.sin(a) * 14);
+        scarCtx.lineTo(Math.cos(a + 0.15) * (radius * 0.55), Math.sin(a + 0.15) * (radius * 0.55));
+        scarCtx.lineTo(Math.cos(a - 0.1) * (radius * 0.9), Math.sin(a - 0.1) * (radius * 0.9));
+        scarCtx.stroke();
+      }
+      scarCtx.restore();
+    }
+
     // =========================================================================
-    // 6. SMOOTH, NON-TWITCHING AI BOT CONTROLLER (BotController.js)
+    // 6. SMOOTH AI BOT CONTROLLER (Supports both 0.駭爪 & 1.泰)
     // =========================================================================
     function stepBotAI(bot, enemy, dt) {
       if (!canAct(bot) || enemy.hp <= 0 || enemy.koTimer > 0) {
@@ -1395,8 +1641,6 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
       const angleToEnemy = Math.atan2(dy, dx);
 
       bot.botGlobalLockout = Math.max(0, bot.botGlobalLockout - dt);
-
-      // Commit to strafe direction for 1.6s - 2.6s so AI does not wiggle back and forth
       bot.botStrafeFlipTimer -= dt;
       if (bot.botStrafeFlipTimer <= 0) {
         bot.botStrafeFlipTimer = 1.6 + Math.random() * 1.0;
@@ -1404,9 +1648,9 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
       }
 
       const isAttacking = bot.animState !== 'idle' && bot.animState !== 'move';
+      bot.isMoving = false;
 
       if (!bot.dash && !isAttacking) {
-        // Hysteresis distance band (95..175) prevents range oscillation/twitching
         let desiredMoveAngle = angleToEnemy;
         let moveFactor = 1.0;
         if (dist < 95) {
@@ -1416,12 +1660,10 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
           desiredMoveAngle = angleToEnemy + 0.14 * bot.botStrafeDir;
           moveFactor = 1.0;
         } else {
-          // Smooth orbit tangent when in sweet spot
           desiredMoveAngle = angleToEnemy + Math.PI * 0.48 * bot.botStrafeDir;
           moveFactor = 0.72;
         }
 
-        // Smoothly turn movement direction to avoid sudden angle jitter
         const turnRate = 1 - Math.exp(-10 * dt);
         bot.botMoveAngle = normalizeAngle(
           bot.botMoveAngle + normalizeAngle(desiredMoveAngle - bot.botMoveAngle) * turnRate
@@ -1430,12 +1672,38 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         bot.x = clamp(bot.x + Math.cos(bot.botMoveAngle) * moveSpeed * moveFactor * dt, 48, WORLD_W - 48);
         bot.y = clamp(bot.y + Math.sin(bot.botMoveAngle) * moveSpeed * moveFactor * dt, 48, WORLD_H - 48);
         bot.angle = bot.botMoveAngle;
+        bot.isMoving = true;
         if (bot.animState === 'idle') bot.animState = 'move';
       }
 
       bot.botDecisionTimer -= dt;
       if (bot.botDecisionTimer <= 0 && bot.botGlobalLockout <= 0 && !isAttacking) {
         bot.botDecisionTimer = reactionInterval;
+        if (bot.heroId === 'tai') {
+          if (bot.cd.s3 <= 0 && dist < 240) {
+            bot.botIntent = 'TAI_ULT_DRAGON';
+            bot.angle = angleToEnemy;
+            castSkill3(bot, enemy);
+            bot.botGlobalLockout = postCastLock;
+          } else if (bot.cd.s1 <= 0 && dist < 260) {
+            bot.botIntent = 'TAI_S1_ABYSS';
+            bot.angle = angleToEnemy;
+            castSkill1(bot, enemy);
+            bot.botGlobalLockout = postCastLock;
+          } else if (bot.cd.s2 <= 0 && dist < 390) {
+            bot.botIntent = 'TAI_S2_DRAGON';
+            bot.angle = angleToEnemy;
+            castSkill2(bot, enemy);
+            bot.botGlobalLockout = postCastLock;
+          } else if (bot.cd.atk <= 0 && dist < 130) {
+            bot.botIntent = 'TAI_FLAME_PUNCH';
+            bot.angle = angleToEnemy;
+            castBasicAttack(bot, enemy);
+            bot.botGlobalLockout = postCastLock;
+          }
+          return;
+        }
+
         if (bot.hasEmpoweredAtk && dist < 155 && bot.cd.atk <= 0) {
           bot.botIntent = 'EMPOWERED_CLAW_FINISH';
           bot.angle = angleToEnemy;
@@ -1466,10 +1734,11 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         }
       }
     }
+
     // =========================================================================
     // 7. FIXED-STEP SIMULATION UPDATE & RENDER LOOP
     // =========================================================================
-    function updateFighter(f, dt) {
+    function updateFighter(f, enemy, dt) {
       f.cd.atk = Math.max(0, f.cd.atk - dt);
       f.cd.s1 = Math.max(0, f.cd.s1 - dt);
       f.cd.s2 = Math.max(0, f.cd.s2 - dt);
@@ -1478,6 +1747,55 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         f.empoweredTimer -= dt;
         if (f.empoweredTimer <= 0) f.hasEmpoweredAtk = false;
       }
+
+      // 1.泰 Passive: Orbiting sparks dive into body to restore HP
+      if (f.heroId === 'tai' && f.hp > 0 && f.koTimer <= 0) {
+        f.passiveHealTimer -= dt;
+        if (f.passiveHealTimer <= 0) {
+          f.passiveHealTimer = 1.6;
+          if (f.hp < f.maxHp) {
+            const heal = 32;
+            f.hp = Math.min(f.maxHp, f.hp + heal);
+            popups.push({
+              x: f.x + (Math.random() - 0.5) * 18,
+              y: f.y - 44,
+              text: `+${heal}`,
+              color: '#4ade80',
+              scale: 0.85,
+              life: 0.75,
+            });
+          }
+        }
+      }
+
+      // 1.泰 Ultimate: Orbiting Full-Body Fire Dragon + Flame Chains & Shield
+      if (f.ultActiveTimer > 0) {
+        f.ultActiveTimer = Math.max(0, f.ultActiveTimer - dt);
+        f.ultDragonAngle += dt * 4.8;
+        f.ultDragonHitCd = Math.max(0, f.ultDragonHitCd - dt);
+        const orbitR = 76;
+        const dragonX = f.x + Math.cos(f.ultDragonAngle) * orbitR;
+        const dragonY = f.y + Math.sin(f.ultDragonAngle) * orbitR;
+        if (Math.random() < 0.65) {
+          particles.push({
+            x: dragonX + (Math.random() - 0.5) * 10,
+            y: dragonY + (Math.random() - 0.5) * 10,
+            vx: -Math.sin(f.ultDragonAngle) * 45,
+            vy: Math.cos(f.ultDragonAngle) * 45,
+            size: 3 + Math.random() * 2.5,
+            color: Math.random() > 0.4 ? '#f97316' : '#fde047',
+            life: 0.32,
+            maxLife: 0.32,
+          });
+        }
+        if (enemy && enemy.hp > 0 && enemy.koTimer <= 0 && f.ultDragonHitCd <= 0) {
+          if (Math.hypot(enemy.x - dragonX, enemy.y - dragonY) < enemy.radius + 26) {
+            f.ultDragonHitCd = 0.48;
+            dealDamage(f, enemy, 145, { color: '#f97316', secondaryColor: '#fde047', particleCount: 9, shake: 3 });
+          }
+        }
+      }
+
       if (f.hitFlashTimer > 0) f.hitFlashTimer = Math.max(0, f.hitFlashTimer - dt);
       if (f.squashTimer > 0) f.squashTimer = Math.max(0, f.squashTimer - dt);
       if (f.stunTimer > 0) f.stunTimer = Math.max(0, f.stunTimer - dt);
@@ -1489,6 +1807,7 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         f.respawnTimer -= dt;
         if (f.respawnTimer <= 0) f.hp = f.maxHp;
       }
+
       for (let i = f.scheduledHits.length - 1; i >= 0; i--) {
         f.scheduledHits[i].delay -= dt;
         if (f.scheduledHits[i].delay <= 0) {
@@ -1497,6 +1816,7 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
           h.fn();
         }
       }
+
       if (f.dash) {
         const d = f.dash;
         d.elapsed += dt;
@@ -1508,10 +1828,11 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         d.afterimageTimer -= dt;
         if (d.afterimageTimer <= 0) {
           d.afterimageTimer = 0.032;
-          afterimages.push({ x: f.x, y: f.y, angle: f.angle, zHeight: f.zHeight, life: 0.22, maxLife: 0.22 });
+          afterimages.push({ heroId: f.heroId, x: f.x, y: f.y, angle: f.angle, zHeight: f.zHeight, life: 0.22, maxLife: 0.22 });
         }
         if (t >= 1) { f.zHeight = 0; f.dash = null; }
       }
+
       if (f.animState !== 'idle' && f.animState !== 'move') {
         f.animTime += dt;
         if (f.animTime >= f.animDuration) { f.animState = 'idle'; f.animTime = 0; }
@@ -1519,10 +1840,10 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         f.animTime += dt;
       }
     }
+
     function updateSimulation(dt) {
       if (hitstopFrames > 0) { hitstopFrames--; return; }
       simTime += dt;
-      // Gentle decay on Battle-Scar RenderTexture
       if (Math.floor(simTime * 60) % 6 === 0) {
         scarCtx.save();
         scarCtx.globalCompositeOperation = 'destination-out';
@@ -1534,7 +1855,9 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
       if (!matchOver && (currentMode === 'bot' || currentMode === 'p2p')) {
         roundTime = Math.max(0, roundTime - dt);
       }
-      // P1 Movement (WASD or Touch Joystick)
+
+      // P1 Movement
+      p1.isMoving = false;
       if (canAct(p1) && !p1.dash) {
         let mx = touchMove.p1.x;
         let my = touchMove.p1.y;
@@ -1554,6 +1877,7 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
           const ny = my / len;
           p1.x = clamp(p1.x + nx * 315 * dt, 46, WORLD_W - 46);
           p1.y = clamp(p1.y + ny * 315 * dt, 46, WORLD_H - 46);
+          p1.isMoving = true;
           if (currentMode === 'p2p' || !mouse.active) {
             if (p1.animState === 'idle' || p1.animState === 'move') {
               p1.angle = Math.atan2(ny, nx);
@@ -1564,7 +1888,9 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
           p1.animState = 'idle';
         }
       }
-      // P2 / Bot Movement & AI
+
+      // P2 / Bot Movement
+      p2.isMoving = false;
       if (currentMode === 'p2p') {
         if (canAct(p2) && !p2.dash) {
           let mx = touchMove.p2.x;
@@ -1579,6 +1905,7 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
             const ny = my / len;
             p2.x = clamp(p2.x + nx * 315 * dt, 46, WORLD_W - 46);
             p2.y = clamp(p2.y + ny * 315 * dt, 46, WORLD_H - 46);
+            p2.isMoving = true;
             if (p2.animState === 'idle' || p2.animState === 'move') {
               p2.angle = Math.atan2(ny, nx);
             }
@@ -1592,10 +1919,63 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
       } else if (p2.animState === 'move') {
         p2.animState = 'idle';
       }
-      updateFighter(p1, dt);
-      updateFighter(p2, dt);
 
-      // Smooth camera follow inside expanded arena
+      updateFighter(p1, p2, dt);
+      updateFighter(p2, p1, dt);
+
+      // Persistent Ground Zones (1.泰 S1 Magma Abyss Pull & Stationary S2 Flame Field)
+      for (let i = zones.length - 1; i >= 0; i--) {
+        const z = zones[i];
+        z.life -= dt;
+        z.tickTimer -= dt;
+        const owner = z.ownerId === 'p1' ? p1 : p2;
+        const target = z.ownerId === 'p1' ? p2 : p1;
+
+        if (z.type === 'magma_abyss') {
+          if (target.hp > 0 && target.koTimer <= 0) {
+            const dx = z.x - target.x;
+            const dy = z.y - target.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < z.radius + target.radius) {
+              // Continuous pull toward center + vortex under target's feet
+              if (dist > 14) {
+                target.x += (dx / dist) * z.pullSpeed * dt;
+                target.y += (dy / dist) * z.pullSpeed * dt;
+              }
+              if (z.tickTimer <= 0) {
+                z.tickTimer = 0.42;
+                dealDamage(owner, target, 68, { color: '#f97316', secondaryColor: '#ef4444', particleCount: 5 });
+              }
+            }
+          }
+        } else if (z.type === 'stationary_flame_field') {
+          // Continuously erupt small flames inside the circular field
+          if (Math.random() < 0.75) {
+            const a = Math.random() * Math.PI * 2;
+            const r = Math.random() * (z.radius - 10);
+            particles.push({
+              x: z.x + Math.cos(a) * r,
+              y: z.y + Math.sin(a) * r,
+              vx: (Math.random() - 0.5) * 24,
+              vy: -55 - Math.random() * 65,
+              size: 3.5 + Math.random() * 3.5,
+              color: Math.random() > 0.35 ? '#f97316' : '#fde047',
+              life: 0.42,
+              maxLife: 0.42,
+            });
+          }
+          if (target.hp > 0 && target.koTimer <= 0 && z.tickTimer <= 0) {
+            if (Math.hypot(target.x - z.x, target.y - z.y) < z.radius + target.radius) {
+              z.tickTimer = 0.4;
+              dealDamage(owner, target, 72, { color: '#f97316', secondaryColor: '#fde047', particleCount: 6 });
+            }
+          }
+        }
+
+        if (z.life <= 0) zones.splice(i, 1);
+      }
+
+      // Smooth camera follow
       const focusX = currentMode === 'p2p' ? (p1.x + p2.x) * 0.5 : p1.x;
       const focusY = currentMode === 'p2p' ? (p1.y + p2.y) * 0.5 : p1.y;
       const targetCamX = clamp(focusX - W * 0.5, 0, Math.max(0, WORLD_W - W));
@@ -1604,26 +1984,66 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
       camX += (targetCamX - camX) * camLerp;
       camY += (targetCamY - camY) * camLerp;
 
-      // Projectiles (Supports Z-Height Leap Evasion when zHeight > 0.4!)
+      // Projectiles (Includes 1.泰 Fire Dragon Head + Neck)
       for (let i = projectiles.length - 1; i >= 0; i--) {
         const pr = projectiles[i];
         pr.life -= dt;
         pr.x += pr.vx * dt;
         pr.y += pr.vy * dt;
-        const target = pr.ownerId === 'p1' ? p2 : p1;
-        const owner = pr.ownerId === 'p1' ? p1 : p2;
-        if (target.hp > 0 && target.koTimer <= 0 && target.zHeight <= 0.4) {
-          if (Math.hypot(target.x - pr.x, target.y - pr.y) < pr.radius + target.radius) {
-            dealDamage(owner, target, pr.damage, { color: '#fb923c', particleCount: 14, shake: 5 });
-            projectiles.splice(i, 1);
-            continue;
+
+        // Dense flame trail behind the dragon head
+        if (pr.type === 'fire_dragon_head') {
+          for (let k = 0; k < 2; k++) {
+            particles.push({
+              x: pr.x - Math.cos(pr.angle) * (25 + Math.random() * 25) + (Math.random() - 0.5) * 18,
+              y: pr.y - Math.sin(pr.angle) * (25 + Math.random() * 25) + (Math.random() - 0.5) * 18,
+              vx: -pr.vx * 0.12 + (Math.random() - 0.5) * 40,
+              vy: -pr.vy * 0.12 + (Math.random() - 0.5) * 40,
+              size: 4 + Math.random() * 4,
+              color: Math.random() > 0.3 ? '#f97316' : '#ef4444',
+              life: 0.36,
+              maxLife: 0.36,
+            });
           }
         }
-        if (pr.life <= 0 || pr.x < 0 || pr.x > WORLD_W || pr.y < 0 || pr.y > WORLD_H) {
+
+        const target = pr.ownerId === 'p1' ? p2 : p1;
+        const owner = pr.ownerId === 'p1' ? p1 : p2;
+        let expiredOrHit = false;
+
+        if (target.hp > 0 && target.koTimer <= 0 && target.zHeight <= 0.4) {
+          if (Math.hypot(target.x - pr.x, target.y - pr.y) < pr.radius + target.radius) {
+            dealDamage(owner, target, pr.damage, {
+              color: '#f97316',
+              secondaryColor: '#fde047',
+              particleCount: 22,
+              shake: 7,
+            });
+            expiredOrHit = true;
+          }
+        }
+        if (pr.life <= 0 || pr.x < 20 || pr.x > WORLD_W - 20 || pr.y < 20 || pr.y > WORLD_H - 20) {
+          expiredOrHit = true;
+        }
+
+        if (expiredOrHit) {
+          // Stationary S2 spawns circular flame eruption field at landing point
+          if (pr.type === 'fire_dragon_head' && pr.stationaryZone) {
+            zones.push({
+              type: 'stationary_flame_field',
+              ownerId: pr.ownerId,
+              x: clamp(pr.x, 120, WORLD_W - 120),
+              y: clamp(pr.y, 120, WORLD_H - 120),
+              radius: 118,
+              life: 3.2,
+              maxLife: 3.2,
+              tickTimer: 0.15,
+            });
+          }
           projectiles.splice(i, 1);
         }
       }
-      // VFX, Particles, Afterimages & Popups
+
       for (let i = vfxList.length - 1; i >= 0; i--) {
         const v = vfxList[i];
         v.life -= dt;
@@ -1643,7 +2063,8 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         popups[i].life -= dt; popups[i].y -= 34 * dt;
         if (popups[i].life <= 0) popups.splice(i, 1);
       }
-      // Update HUD
+
+      // HUD Updates
       document.getElementById('p1HpText').textContent = `${Math.ceil(p1.hp)} / ${p1.maxHp}`;
       document.getElementById('p2HpText').textContent = `${Math.ceil(p2.hp)} / ${p2.maxHp}`;
       document.getElementById('p1HpBar').style.width = `${(p1.hp / p1.maxHp) * 100}%`;
@@ -1654,20 +2075,46 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         currentMode === 'practice'
           ? 'PRACTICE SANDBOX'
           : `P1 ${p1Wins} : ${p2Wins} ${currentMode === 'bot' ? 'BOT' : 'P2'} • ${mins}:${secs}`;
-      document.getElementById('p1StateBadge').textContent =
-        `Next: ${p1.atkHand.toUpperCase()} | 強普: ${p1.hasEmpoweredAtk ? 'READY!' : 'OFF'}`;
+
+      if (p1.heroId === 'tai') {
+        const s2Mode = (!p1.isMoving && !p1.dash) ? '靜止火域就緒!' : '移動火龍';
+        const ultTxt = p1.ultActiveTimer > 0 ? ` | 炎龍護盾 ${p1.ultActiveTimer.toFixed(1)}s` : '';
+        document.getElementById('p1StateBadge').textContent = `被動: 火花回血 | 二技: ${s2Mode}${ultTxt}`;
+      } else {
+        document.getElementById('p1StateBadge').textContent =
+          `Next: ${p1.atkHand.toUpperCase()} | 強普: ${p1.hasEmpoweredAtk ? 'READY!' : 'OFF'}`;
+      }
       document.getElementById('btnAtk').classList.toggle('empowered', p1.hasEmpoweredAtk);
       document.getElementById('tP1Atk').classList.toggle('emp', p1.hasEmpoweredAtk);
     }
+
     function renderFighterEntity(f) {
       if (f.hp <= 0 && f.koTimer <= 0) return;
       const phaseT = (f.animState === 'idle' || f.animState === 'move')
         ? (f.animTime * 1.6) % 1
         : Math.min(1, f.animTime / f.animDuration);
+
+      // 1.泰 Passive: Orbiting small sparks diving into body
+      if (f.heroId === 'tai') {
+        actx.save();
+        actx.globalCompositeOperation = 'lighter';
+        for (let i = 0; i < f.passiveSparks.length; i++) {
+          const cycle = (simTime * 1.4 + f.passiveSparks[i]) % 1;
+          const orbA = simTime * 3.5 + i * 1.25;
+          const orbR = 38 * (1 - cycle * 0.85);
+          const sx = f.x + Math.cos(orbA) * orbR;
+          const sy = f.y + Math.sin(orbA) * orbR;
+          actx.fillStyle = cycle > 0.7 ? '#4ade80' : '#fb923c';
+          actx.beginPath();
+          actx.arc(sx, sy, 2.8 * (1 - cycle * 0.4), 0, Math.PI * 2);
+          actx.fill();
+        }
+        actx.restore();
+      }
+
       actx.save();
       actx.translate(f.x, f.y);
       if (f.koTimer > 0) actx.globalAlpha = f.koTimer / 0.65;
-      // Tier 1 Universal Squash-and-Stretch on Hit
       const sx = f.squashTimer > 0 ? 1.16 : 1.0;
       const sy = f.squashTimer > 0 ? 0.86 : 1.0;
       actx.scale(sx, sy);
@@ -1679,12 +2126,57 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         facingAngle: f.angle,
         hand: f.animHand,
         ultStage: f.ultStage,
+        ultActive: f.ultActiveTimer > 0,
         zHeight: f.zHeight,
         clawsGlowing: f.hasEmpoweredAtk || f.animState === 's1' || f.animState === 's3',
         giantClawScale: f.giantClawScale,
       });
       actx.restore();
-      // Tier 1 Universal White Hit-Flash Overlay
+
+      // 1.泰 Ultimate: Light-Orange Circular Flame Shield + Orbiting Full-Body Fire Dragon
+      if (f.heroId === 'tai' && f.ultActiveTimer > 0) {
+        actx.save();
+        actx.globalCompositeOperation = 'lighter';
+        // Pale orange circular shield
+        const shieldGrad = actx.createRadialGradient(0, 0, 22, 0, 0, 52);
+        shieldGrad.addColorStop(0, 'rgba(251, 146, 60, 0.05)');
+        shieldGrad.addColorStop(0.75, 'rgba(253, 186, 116, 0.24)');
+        shieldGrad.addColorStop(1, 'rgba(249, 115, 22, 0.55)');
+        actx.fillStyle = shieldGrad;
+        actx.beginPath(); actx.arc(0, 0, 52, 0, Math.PI * 2); actx.fill();
+        actx.strokeStyle = 'rgba(253, 186, 116, 0.75)';
+        actx.lineWidth = 2.2;
+        actx.beginPath(); actx.arc(0, 0, 52, 0, Math.PI * 2); actx.stroke();
+
+        // Orbiting Small Full-Body Fire Dragon
+        const orbitR = 76;
+        const headA = f.ultDragonAngle;
+        actx.strokeStyle = '#f97316';
+        actx.shadowColor = '#ea580c';
+        actx.shadowBlur = 12;
+        actx.lineCap = 'round';
+        // Serpentine body segments
+        for (let seg = 10; seg >= 0; seg--) {
+          const segA = headA - seg * 0.14;
+          const wave = Math.sin(simTime * 12 - seg * 0.9) * 5;
+          const bx = Math.cos(segA) * (orbitR + wave);
+          const by = Math.sin(segA) * (orbitR + wave);
+          actx.fillStyle = seg % 2 === 0 ? '#f97316' : '#facc15';
+          actx.beginPath();
+          actx.arc(bx, by, Math.max(3, 9 - seg * 0.55), 0, Math.PI * 2);
+          actx.fill();
+        }
+        // Dragon Head at tip
+        const hx = Math.cos(headA) * orbitR;
+        const hy = Math.sin(headA) * orbitR;
+        actx.save();
+        actx.translate(hx, hy);
+        actx.rotate(headA + Math.PI * 0.5);
+        drawFireDragonHead(actx, 0.55);
+        actx.restore();
+        actx.restore();
+      }
+
       if (f.hitFlashTimer > 0) {
         actx.save();
         actx.globalCompositeOperation = 'lighter';
@@ -1692,7 +2184,7 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         actx.beginPath(); actx.arc(0, 0, 24, 0, Math.PI * 2); actx.fill();
         actx.restore();
       }
-      // Tier 2 Signature Fluorescent Claw Marks on Enemy (from 0.駭爪 強普)
+
       if (f.fluorescentMarkTimer > 0) {
         actx.save();
         actx.rotate(f.fluorescentMarkAngle);
@@ -1710,7 +2202,7 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         }
         actx.restore();
       }
-      // Tier 1 Universal Orbiting Stun Stars
+
       if (f.stunTimer > 0) {
         for (let i = 0; i < 3; i++) {
           const a = simTime * 6 + (i * Math.PI * 2) / 3;
@@ -1718,7 +2210,7 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
           actx.beginPath(); actx.arc(Math.cos(a) * 24, Math.sin(a) * 14 - 24, 4, 0, Math.PI * 2); actx.fill();
         }
       }
-      // Overhead Mini HP Bar (Rotates 180° for P2 in iPad Tabletop 180° mode!)
+
       actx.save();
       if (currentMode === 'p2p' && tabletopLayout === 'tabletop180' && f.id === 'p2') {
         actx.rotate(Math.PI);
@@ -1729,7 +2221,7 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
       actx.fillRect(-25, -41, 50 * (f.hp / f.maxHp), 4);
       actx.restore();
       actx.restore();
-      // Hitbox & Sector Cone Debug Overlay
+
       if (showHitbox) {
         actx.save();
         actx.translate(f.x, f.y);
@@ -1747,12 +2239,50 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         actx.restore();
       }
     }
+
+    function drawFireDragonHead(ctx, scale = 1.0) {
+      ctx.save();
+      ctx.scale(scale, scale);
+      // Flame neck segments behind dragon head
+      for (let i = 1; i <= 4; i++) {
+        const wave = Math.sin(simTime * 16 + i) * 5;
+        ctx.fillStyle = i % 2 === 0 ? '#ea580c' : '#f97316';
+        ctx.beginPath();
+        ctx.ellipse(-i * 15, wave, 14 - i * 1.5, 11 - i * 1.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // Roaring Dragon Head silhouette (inspired by sketch)
+      ctx.fillStyle = '#f97316';
+      ctx.strokeStyle = '#fef08a';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(26, -4);
+      ctx.lineTo(8, -14);
+      ctx.lineTo(-14, -22);
+      ctx.lineTo(-8, -10);
+      ctx.lineTo(-18, -12);
+      ctx.lineTo(-12, 0);
+      ctx.lineTo(-18, 12);
+      ctx.lineTo(-8, 10);
+      ctx.lineTo(-14, 22);
+      ctx.lineTo(8, 14);
+      ctx.lineTo(26, 4);
+      ctx.lineTo(14, 0);
+      ctx.closePath();
+      ctx.fill(); ctx.stroke();
+
+      // Glowing yellow dragon eyes
+      ctx.fillStyle = '#fef08a';
+      ctx.beginPath(); ctx.ellipse(4, -6, 4, 2, -0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(4, 6, 4, 2, 0.3, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+
     function renderArena() {
       actx.save();
       if (shakeTimer > 0) {
         actx.translate((Math.random() - 0.5) * shakeMag * 2, (Math.random() - 0.5) * shakeMag * 2);
       }
-      // Neon High Top-Down Arena Floor (Expanded World)
       actx.fillStyle = '#0d1220';
       actx.fillRect(0, 0, W, H);
 
@@ -1764,7 +2294,6 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
       for (let x = 0; x <= WORLD_W; x += 64) { actx.beginPath(); actx.moveTo(x, 0); actx.lineTo(x, WORLD_H); actx.stroke(); }
       for (let y = 0; y <= WORLD_H; y += 64) { actx.beginPath(); actx.moveTo(0, y); actx.lineTo(WORLD_W, y); actx.stroke(); }
 
-      // Outer Arena Boundary
       actx.strokeStyle = 'rgba(168, 85, 247, 0.55)';
       actx.lineWidth = 6;
       actx.strokeRect(12, 12, WORLD_W - 24, WORLD_H - 24);
@@ -1772,20 +2301,73 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
       actx.strokeStyle = 'rgba(168, 85, 247, 0.22)';
       actx.lineWidth = 3;
       actx.beginPath(); actx.arc(WORLD_W * 0.5, WORLD_H * 0.5, 220, 0, Math.PI * 2); actx.stroke();
-      // Persistent Battle-Scar RenderTexture
       actx.drawImage(scarCanvas, 0, 0);
-      // Dash Afterimages
+
+      // Render Persistent Zones (1.泰 Magma Abyss & Stationary S2 Flame Field)
+      for (const z of zones) {
+        const alpha = Math.min(1, z.life * 1.4);
+        actx.save();
+        actx.translate(z.x, z.y);
+        actx.globalAlpha = alpha;
+        if (z.type === 'magma_abyss') {
+          // Red & Orange interwoven magma abyss
+          const g = actx.createRadialGradient(0, 0, 8, 0, 0, z.radius);
+          g.addColorStop(0, 'rgba(220, 38, 38, 0.85)');
+          g.addColorStop(0.55, 'rgba(249, 115, 22, 0.52)');
+          g.addColorStop(1, 'rgba(234, 88, 12, 0)');
+          actx.fillStyle = g;
+          actx.beginPath(); actx.arc(0, 0, z.radius, 0, Math.PI * 2); actx.fill();
+
+          // Inward swirling abyss rings
+          actx.strokeStyle = '#fb923c';
+          actx.lineWidth = 2.4;
+          for (let ring = 0; ring < 3; ring++) {
+            const p = ((simTime * 1.4 + ring * 0.33) % 1);
+            const r = z.radius * (1 - p);
+            actx.beginPath();
+            actx.arc(0, 0, r, simTime * 3 + ring, simTime * 3 + ring + Math.PI * 1.4);
+            actx.stroke();
+          }
+
+          // Small vortex under pulled enemy's feet
+          const target = z.ownerId === 'p1' ? p2 : p1;
+          if (target.hp > 0 && Math.hypot(target.x - z.x, target.y - z.y) < z.radius + target.radius) {
+            actx.save();
+            actx.translate(target.x - z.x, target.y - z.y);
+            actx.strokeStyle = '#fef08a';
+            actx.lineWidth = 2;
+            for (let s = 0; s < 2; s++) {
+              actx.beginPath();
+              actx.arc(0, 0, 22 - s * 7, simTime * 9 + s * Math.PI, simTime * 9 + s * Math.PI + Math.PI * 1.2);
+              actx.stroke();
+            }
+            actx.restore();
+          }
+        } else if (z.type === 'stationary_flame_field') {
+          const g = actx.createRadialGradient(0, 0, 6, 0, 0, z.radius);
+          g.addColorStop(0, 'rgba(251, 146, 60, 0.55)');
+          g.addColorStop(0.7, 'rgba(234, 88, 12, 0.3)');
+          g.addColorStop(1, 'rgba(220, 38, 38, 0)');
+          actx.fillStyle = g;
+          actx.beginPath(); actx.arc(0, 0, z.radius, 0, Math.PI * 2); actx.fill();
+          actx.strokeStyle = 'rgba(251, 146, 60, 0.75)';
+          actx.lineWidth = 2;
+          actx.beginPath(); actx.arc(0, 0, z.radius, 0, Math.PI * 2); actx.stroke();
+        }
+        actx.restore();
+      }
+
       for (const g of afterimages) {
         actx.save();
         actx.globalAlpha = (g.life / g.maxLife) * 0.42;
         actx.translate(g.x - 48, g.y - 48);
-        renderHeroTopDown(actx, 96, 's1', 0.5, { facingAngle: g.angle, ghostTint: true, zHeight: g.zHeight });
+        renderHeroTopDown(actx, 96, 's1', 0.5, { heroId: g.heroId, facingAngle: g.angle, ghostTint: true, zHeight: g.zHeight });
         actx.restore();
       }
-      // Fighters
+
       renderFighterEntity(p2);
       renderFighterEntity(p1);
-      // AI Bot Intent Debug Vector
+
       if (showBotIntent && (currentMode === 'bot' || practiceDummyAi)) {
         actx.save();
         actx.strokeStyle = '#fbbf24';
@@ -1798,17 +2380,22 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         actx.fillText(`AI: ${p2.botIntent}`, p2.x - 45, p2.y - 54);
         actx.restore();
       }
-      // Projectiles
+
+      // Projectiles (1.泰 Fire Dragon Head + Neck)
       for (const pr of projectiles) {
         actx.save();
         actx.translate(pr.x, pr.y);
+        actx.rotate(pr.angle);
         actx.globalCompositeOperation = 'lighter';
-        actx.fillStyle = '#fb923c';
-        actx.shadowColor = '#ea580c';
-        actx.shadowBlur = 14;
-        actx.beginPath(); actx.arc(0, 0, pr.radius, 0, Math.PI * 2); actx.fill();
+        if (pr.type === 'fire_dragon_head') {
+          drawFireDragonHead(actx, 1.15);
+        } else {
+          actx.fillStyle = '#fb923c';
+          actx.beginPath(); actx.arc(0, 0, pr.radius, 0, Math.PI * 2); actx.fill();
+        }
         actx.restore();
       }
+
       // Signature VFX
       for (const v of vfxList) {
         const p = 1 - v.life / v.maxLife;
@@ -1817,7 +2404,15 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         actx.rotate(v.angle);
         actx.globalCompositeOperation = 'lighter';
         actx.globalAlpha = Math.max(0, 1 - p);
-        if (v.type === 'single_claw' || v.type === 'giant_ult_claw') {
+        if (v.type === 'tai_flame_punch') {
+          const r = 34 + p * 38;
+          const g = actx.createRadialGradient(16, 0, 4, 16, 0, r);
+          g.addColorStop(0, '#fef08a');
+          g.addColorStop(0.5, '#f97316');
+          g.addColorStop(1, 'rgba(220, 38, 38, 0)');
+          actx.fillStyle = g;
+          actx.beginPath(); actx.arc(16, 0, r, 0, Math.PI * 2); actx.fill();
+        } else if (v.type === 'single_claw' || v.type === 'giant_ult_claw') {
           const isGiant = v.type === 'giant_ult_claw';
           const r = isGiant ? 150 : 102;
           const dir = v.hand === 'left' || v.style === 'left' ? -1 : 1;
@@ -1860,18 +2455,14 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
             actx.quadraticCurveTo(20, yOff + wave, 68, yOff - wave * 0.5);
             actx.stroke();
           }
-        } else if (v.type === 'fire_arc') {
-          actx.strokeStyle = '#fb923c';
-          actx.lineWidth = 5;
-          actx.beginPath(); actx.arc(0, 0, 95, -0.85, 0.85); actx.stroke();
         } else if (v.type === 'meteor_ring') {
           actx.strokeStyle = '#f97316';
           actx.lineWidth = 6;
-          actx.beginPath(); actx.arc(0, 0, 50 + p * 125, 0, Math.PI * 2); actx.stroke();
+          actx.beginPath(); actx.arc(0, 0, 42 + p * 85, 0, Math.PI * 2); actx.stroke();
         }
         actx.restore();
       }
-      // Particles & Floating Damage Popups
+
       for (const p of particles) {
         actx.save();
         actx.globalAlpha = Math.max(0, p.life / p.maxLife);
@@ -1893,7 +2484,7 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
       }
       actx.restore();
 
-      // Top-right Minimap for expanded arena navigation
+      // Minimap
       const mmW = 168, mmH = 100;
       const mmX = W - mmW - 14, mmY = 58;
       actx.save();
@@ -1925,13 +2516,18 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
 
       actx.restore();
     }
+
     // =========================================================================
     // 8. CHARACTER STUDIO & ONE-CLICK GOOGLE SITES EXPORTER
     // =========================================================================
     const smCtx = document.getElementById('studioMainCanvas').getContext('2d');
     const sdCtx = document.getElementById('studioDualCanvas').getContext('2d');
     const ssCtx = document.getElementById('studioScaleCanvas').getContext('2d');
-    const studioState = { anim: 'idle', playing: true, speed: 1.0, phaseT: 0, rotDeg: 0, showHitbox: true };
+    const studioState = { heroId: 'tai', anim: 'idle', playing: true, speed: 1.0, phaseT: 0, rotDeg: 0, showHitbox: true };
+
+    document.getElementById('studioHeroSelect').onchange = (e) => {
+      studioState.heroId = e.target.value;
+    };
     document.querySelectorAll('#animSwitcherRow button').forEach((btn) => {
       btn.onclick = () => {
         document.querySelectorAll('#animSwitcherRow button').forEach((b) => b.classList.remove('active-opt'));
@@ -1964,6 +2560,7 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
       studioState.phaseT = parseFloat(phaseSlider.value);
       document.getElementById('phaseVal').textContent = studioState.phaseT.toFixed(2);
     };
+
     function updateAndRenderStudio(dt) {
       if (studioState.playing) {
         studioState.phaseT = (studioState.phaseT + dt * studioState.speed * 1.15) % 1;
@@ -1971,7 +2568,7 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
         document.getElementById('phaseVal').textContent = studioState.phaseT.toFixed(2);
       }
       const rad = (studioState.rotDeg * Math.PI) / 180;
-      const opts = { facingAngle: rad };
+      const opts = { heroId: studioState.heroId, facingAngle: rad };
       smCtx.clearRect(0, 0, 320, 320);
       renderHeroTopDown(smCtx, 320, studioState.anim, studioState.phaseT, opts);
       if (studioState.showHitbox) {
@@ -1992,9 +2589,9 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
       }
       sdCtx.clearRect(0, 0, 240, 120);
       sdCtx.save();
-      renderHeroTopDown(sdCtx, 120, studioState.anim, studioState.phaseT, { facingAngle: 0 });
+      renderHeroTopDown(sdCtx, 120, studioState.anim, studioState.phaseT, { heroId: studioState.heroId, facingAngle: 0 });
       sdCtx.translate(120, 0);
-      renderHeroTopDown(sdCtx, 120, studioState.anim, studioState.phaseT, { facingAngle: Math.PI, team: 'crimson' });
+      renderHeroTopDown(sdCtx, 120, studioState.anim, studioState.phaseT, { heroId: studioState.heroId, facingAngle: Math.PI, team: 'crimson' });
       sdCtx.restore();
       ssCtx.clearRect(0, 0, 120, 120);
       ssCtx.save();
@@ -2002,14 +2599,15 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
       renderHeroTopDown(ssCtx, 64, studioState.anim, studioState.phaseT, opts);
       ssCtx.restore();
     }
-    // Export Buttons
+
     document.getElementById('btnExpPng').onclick = () => {
       const out = document.createElement('canvas');
       out.width = 512; out.height = 512;
       renderHeroTopDown(out.getContext('2d'), 512, studioState.anim, studioState.phaseT, {
+        heroId: studioState.heroId,
         facingAngle: (studioState.rotDeg * Math.PI) / 180,
       });
-      downloadDataUrl(out.toDataURL('image/png'), `abyss_claw_${studioState.anim}_frame.png`);
+      downloadDataUrl(out.toDataURL('image/png'), `${studioState.heroId}_${studioState.anim}_frame.png`);
       showToast('Exported 512×512 PNG!');
     };
     document.getElementById('btnExpSheet').onclick = () => {
@@ -2019,17 +2617,17 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
       for (let i = 0; i < 8; i++) {
         octx.save();
         octx.translate(i * 256, 0);
-        renderHeroTopDown(octx, 256, studioState.anim, i / 8, { facingAngle: 0 });
+        renderHeroTopDown(octx, 256, studioState.anim, i / 8, { heroId: studioState.heroId, facingAngle: 0 });
         octx.restore();
       }
-      downloadDataUrl(out.toDataURL('image/png'), `abyss_claw_${studioState.anim}_sheet_8f.png`);
+      downloadDataUrl(out.toDataURL('image/png'), `${studioState.heroId}_${studioState.anim}_sheet_8f.png`);
       showToast('Exported 2048×256 Sprite Sheet!');
     };
     document.getElementById('btnCopyPixi').onclick = () => {
       const frames = {};
       const animList = [];
       for (let i = 0; i < 8; i++) {
-        const key = `abyss_claw_${studioState.anim}_${i}.png`;
+        const key = `${studioState.heroId}_${studioState.anim}_${i}.png`;
         frames[key] = {
           frame: { x: i * 256, y: 0, w: 256, h: 256 },
           rotated: false, trimmed: false,
@@ -2042,18 +2640,18 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
       copyText(JSON.stringify({
         frames,
         animations: { [studioState.anim]: animList },
-        meta: { app: 'CampusMOBA-V12', image: `abyss_claw_${studioState.anim}_sheet_8f.png`, format: 'RGBA8888', size: { w: 2048, h: 256 }, scale: '1' },
+        meta: { app: 'CampusMOBA-V13', image: `${studioState.heroId}_${studioState.anim}_sheet_8f.png`, format: 'RGBA8888', size: { w: 2048, h: 256 }, scale: '1' },
       }, null, 2), 'Copied Pixi.js JSON!');
     };
     document.getElementById('btnCopyModule').onclick = () => {
-      const code = `// src/game/sprites/heroes/abyss_claw.js\nexport ${renderHeroTopDown.toString()}\n\n${drawClawGauntlet.toString()}`;
+      const code = `// src/game/sprites/heroes/${studioState.heroId}.js\nexport ${renderHeroTopDown.toString()}\n\n${renderTaiTopDown.toString()}`;
       copyText(code, 'Copied ES Module JS!');
     };
-    // ONE-CLICK GOOGLE SITES EXPORT (Available from Top Bar AND Studio Tab)
+
     function openGoogleSitesExporter() {
       const modal = document.getElementById('gsiteModal');
       const box = document.getElementById('gsiteCodeBox');
-      modal.classList.add('hidden'); // exclude modal open state from exported HTML
+      modal.classList.add('hidden');
       const cleanHtml = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
       box.value = cleanHtml;
       modal.classList.remove('hidden');
@@ -2066,10 +2664,11 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
     document.getElementById('btnDownloadHtml').onclick = () => {
       const blob = new Blob([document.getElementById('gsiteCodeBox').value], { type: 'text/html;charset=utf-8' });
       const url = URL.createObjectURL(blob);
-      downloadDataUrl(url, 'campus_moba_v12_abyss_claw_google_sites.html');
+      downloadDataUrl(url, 'campus_moba_v13_tai_and_abyss_claw.html');
       setTimeout(() => URL.revokeObjectURL(url), 1000);
       showToast('Downloaded .html file!');
     };
+
     function downloadDataUrl(url, filename) {
       const a = document.createElement('a');
       a.href = url; a.download = filename;
@@ -2100,7 +2699,7 @@ bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
       return a;
     }
     function clamp(v, min, max) { return Math.max(min, Math.min(max, v)); }
-    // Boot
+
     resetMatch(false);
     let lastTs = performance.now();
     function mainLoop(now) {
