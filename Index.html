@@ -1154,6 +1154,46 @@
     bindTouchSkillButton('tP2S1', () => castSkill1(p2, p1));
     bindTouchSkillButton('tP2S2', () => castSkill2(p2, p1));
     bindTouchSkillButton('tP2S3', () => castSkill3(p2, p1));
+    window.addEventListener('keydown', (e) => {
+      const k = e.key.toLowerCase();
+      keys[k] = true;
+      if (currentMode === 'studio') return;
+      if (k === 'j' || k === 'f') castBasicAttack(p1, p2);
+      if (k === 'q' || k === 'g') castSkill1(p1, p2);
+      if (k === 'e' || k === 'h') castSkill2(p1, p2);
+      if (k === ' ' || k === 'r') { e.preventDefault(); castSkill3(p1, p2); }
+      if (currentMode === 'p2p') {
+        if (k === 'u' || k === ',' || e.code === 'Numpad1') castBasicAttack(p2, p1);
+        if (k === 'i' || k === '.' || e.code === 'Numpad2') castSkill1(p2, p1);
+        if (k === 'o' || k === '/' || e.code === 'Numpad3') castSkill2(p2, p1);
+        if (k === 'p' || k === 'enter' || e.code === 'Numpad0') castSkill3(p2, p1);
+      }
+    });
+    window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+    arenaCanvas.addEventListener('mousemove', (e) => {
+      const rect = arenaCanvas.getBoundingClientRect();
+      mouse.x = ((e.clientX - rect.left) / rect.width) * W + camX;
+      mouse.y = ((e.clientY - rect.top) / rect.height) * H + camY;
+      mouse.active = true;
+    });
+    arenaCanvas.addEventListener('mousedown', (e) => {
+      if (e.button === 0 && currentMode !== 'studio') {
+        aimAtMouse(p1);
+        castBasicAttack(p1, p2);
+      }
+    });
+    document.getElementById('btnAtk').onclick = () => castBasicAttack(p1, p2);
+    document.getElementById('btnS1').onclick = () => castSkill1(p1, p2);
+    document.getElementById('btnS2').onclick = () => castSkill2(p1, p2);
+    document.getElementById('btnS3').onclick = () => castSkill3(p1, p2);
+    document.getElementById('tP1Atk').onclick = () => castBasicAttack(p1, p2);
+    document.getElementById('tP1S1').onclick = () => castSkill1(p1, p2);
+    document.getElementById('tP1S2').onclick = () => castSkill2(p1, p2);
+    document.getElementById('tP1S3').onclick = () => castSkill3(p1, p2);
+    document.getElementById('tP2Atk').onclick = () => castBasicAttack(p2, p1);
+    document.getElementById('tP2S1').onclick = () => castSkill1(p2, p1);
+    document.getElementById('tP2S2').onclick = () => castSkill2(p2, p1);
+    document.getElementById('tP2S3').onclick = () => castSkill3(p2, p1);
 
     function bindTouchJoystick(padId, knobId, playerKey, invert180) {
       const pad = document.getElementById(padId);
