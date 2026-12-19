@@ -1,0 +1,90 @@
+{
+  "ticket": "T0",
+  "date_utc": "2026-12-19T14:17:00Z",
+  "status": "content_generated_pending_local_write",
+  "inputs": [
+    {
+      "path": "legacy_Index.html",
+      "sha256": "6cc7c99028685687fb7accaa1b6b26ba2bc3010c4c37703a0eb4b7486eb91dfb",
+      "bytes": 114144,
+      "loc": 2737
+    },
+    {
+      "path": "v16_spec.docx",
+      "sha256": "1129e4806fa44daef9070905a0bad0e1e1dbc29bf7a5a2e2b5ed599a252885ca",
+      "bytes": 36048
+    },
+    {
+      "path": "TICKET_PACKET_T0.md",
+      "sha256": "3a72f0b96c9890128003f6204997d17763712e0067365d9bf57815425d9d2bc7",
+      "bytes": 6364
+    }
+  ],
+  "files": [
+    {
+      "path": "legacy/index.html",
+      "sha256": "6cc7c99028685687fb7accaa1b6b26ba2bc3010c4c37703a0eb4b7486eb91dfb",
+      "loc": 2737,
+      "note": "Byte-identical copy of legacy_Index.html"
+    },
+    {
+      "path": "docs/FEEL_SPEC.md",
+      "sha256": "<compute_after_save>",
+      "loc": "<compute_after_save>"
+    },
+    {
+      "path": "docs/V16_DEVIATION_REGISTER.md",
+      "sha256": "<compute_after_save>",
+      "loc": "<compute_after_save>"
+    },
+    {
+      "path": "docs/PROJECT_STATE.md",
+      "sha256": "<compute_after_save>",
+      "loc": "<compute_after_save>"
+    },
+    {
+      "path": "docs/PHASE_ROADMAP.md",
+      "sha256": "<compute_after_save>",
+      "loc": "<compute_after_save>"
+    },
+    {
+      "path": "EVIDENCE/T0/manifest.json",
+      "sha256": "<compute_after_save>",
+      "loc": "<compute_after_save>"
+    },
+    {
+      "path": "EVIDENCE/T0/REPORT.md",
+      "sha256": "<compute_after_save>",
+      "loc": "<compute_after_save>"
+    },
+    {
+      "path": "EVIDENCE/T0/audits/forbidden_tokens.txt",
+      "sha256": "<compute_after_save>",
+      "loc": 0
+    },
+    {
+      "path": "EVIDENCE/T0/audits/loc.txt",
+      "sha256": "<compute_after_save>",
+      "loc": "<compute_after_save>"
+    },
+    {
+      "path": "EVIDENCE/T0/tests/output.txt",
+      "sha256": "<compute_after_save>",
+      "loc": 1
+    },
+    {
+      "path": "EVIDENCE/T0/deviations.md",
+      "sha256": "<compute_after_save>",
+      "loc": 1
+    }
+  ],
+  "commands_run": [
+    "python3 (inspect CWD, SHA-256 of uploaded inputs, line count & indexed extraction of legacy_Index.html)"
+  ],
+  "commands_to_finalize_locally": [
+    "mkdir -p legacy docs EVIDENCE/T0/audits EVIDENCE/T0/tests",
+    "cp legacy_Index.html legacy/index.html && sha256sum legacy/index.html",
+    "grep -n \"Math.random\\|document\\.\\|Date.now\\|performance.now\" docs/FEEL_SPEC.md > EVIDENCE/T0/audits/forbidden_tokens.txt || true",
+    "wc -l docs/*.md > EVIDENCE/T0/audits/loc.txt"
+  ]
+}
