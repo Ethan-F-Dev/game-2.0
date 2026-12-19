@@ -71,7 +71,7 @@ Simulation tick rate: **60 Hz** (`1 tick = 16.6667 ms`). All time values in `Cho
 | `tai.stats.radius` | `26` px | `26` px (standard §2.11) | `26` px | Standard fighter hurtbox radius |
 | `tai.passive.healAmount` | `32` HP | Not in V16 yet | `32` HP | Demo passive spark heal |
 | `tai.passive.interval` | `1.6s` (`96 ticks`; init `1.2s`/`72t`) | Not in V16 yet | `96 ticks` (`init 72 ticks`) | Preserves demo passive sustain cadence |
-| `tai.atk.cooldown` | `0.42s` (`~25 ticks`; Zero CD `0.16s`) | Not in V16 yet (std `20t`) | `20 ticks` (`0.333s`) | Aligned with V16 standard ATK cooldown (shared in demo) |
+| `tai.atk.cooldown` | `0.42s` (~25 ticks; Zero CD `0.16s`) | Not specified | `25 ticks` (`0.42s`) | V16 does not specify Tai; keep demo value |
 | `tai.atk.damage` | `225` | Not in V16 yet | `225` | Demo baseline |
 | `tai.atk.windupTicks` | `0.08s` (`5 ticks`) | Not in V16 yet | `5 ticks` | Demo flame-punch windup |
 | `tai.atk.activeTicks` | Instant (`1 tick`) | Not in V16 yet | `1 tick` | Single-frame sector hit |

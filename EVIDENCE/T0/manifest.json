@@ -1,7 +1,7 @@
 {
   "ticket": "T0",
-  "date_utc": "2026-12-19T14:17:00Z",
-  "status": "content_generated_pending_local_write",
+  "date_utc": "2026-12-19T15:20:00Z",
+  "status": "complete",
   "inputs": [
     {
       "path": "legacy_Index.html",
@@ -21,70 +21,23 @@
     }
   ],
   "files": [
-    {
-      "path": "legacy/index.html",
-      "sha256": "6cc7c99028685687fb7accaa1b6b26ba2bc3010c4c37703a0eb4b7486eb91dfb",
-      "loc": 2737,
-      "note": "Byte-identical copy of legacy_Index.html"
-    },
-    {
-      "path": "docs/FEEL_SPEC.md",
-      "sha256": "<compute_after_save>",
-      "loc": "<compute_after_save>"
-    },
-    {
-      "path": "docs/V16_DEVIATION_REGISTER.md",
-      "sha256": "<compute_after_save>",
-      "loc": "<compute_after_save>"
-    },
-    {
-      "path": "docs/PROJECT_STATE.md",
-      "sha256": "<compute_after_save>",
-      "loc": "<compute_after_save>"
-    },
-    {
-      "path": "docs/PHASE_ROADMAP.md",
-      "sha256": "<compute_after_save>",
-      "loc": "<compute_after_save>"
-    },
-    {
-      "path": "EVIDENCE/T0/manifest.json",
-      "sha256": "<compute_after_save>",
-      "loc": "<compute_after_save>"
-    },
-    {
-      "path": "EVIDENCE/T0/REPORT.md",
-      "sha256": "<compute_after_save>",
-      "loc": "<compute_after_save>"
-    },
-    {
-      "path": "EVIDENCE/T0/audits/forbidden_tokens.txt",
-      "sha256": "<compute_after_save>",
-      "loc": 0
-    },
-    {
-      "path": "EVIDENCE/T0/audits/loc.txt",
-      "sha256": "<compute_after_save>",
-      "loc": "<compute_after_save>"
-    },
-    {
-      "path": "EVIDENCE/T0/tests/output.txt",
-      "sha256": "<compute_after_save>",
-      "loc": 1
-    },
-    {
-      "path": "EVIDENCE/T0/deviations.md",
-      "sha256": "<compute_after_save>",
-      "loc": 1
-    }
+    { "path": "legacy/index.html", "sha256": "6cc7c99028685687fb7accaa1b6b26ba2bc3010c4c37703a0eb4b7486eb91dfb", "loc": 2737 },
+    { "path": "docs/FEEL_SPEC.md", "sha256": "204ab4bbaec8993f3fcbdc8b16a6cd2055193444ef944d6614df2ee23c16f2d4", "loc": 141 },
+    { "path": "docs/V16_DEVIATION_REGISTER.md", "sha256": "516c8588d7eae42f626ad28d8fac29b54f2ce9e5dfad82af0c4f311f9479338b", "loc": 34 },
+    { "path": "docs/PROJECT_STATE.md", "sha256": "5cfe694adc3a470321a791274d17eb9d67bb66076dfd0bd22a3e58a75f9ca642", "loc": 36 },
+    { "path": "docs/PHASE_ROADMAP.md", "sha256": "0addd767d46cd5fa2d173e49548cabf152d6af084d53de1f0348713e171d2f80", "loc": 3 },
+    { "path": "EVIDENCE/T0/REPORT.md", "sha256": "52885a2680b50042ee534969116e8d6072f98b8bd929222d1482108d5b6a0c5c", "loc": 21 },
+    { "path": "EVIDENCE/T0/audits/forbidden_tokens.txt", "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "loc": 0 },
+    { "path": "EVIDENCE/T0/audits/loc.txt", "sha256": "0ce300bcaa519eed4d6a33c19416b805cd028595e946f191af1a98fd70e4b8a4", "loc": 5 },
+    { "path": "EVIDENCE/T0/tests/output.txt", "sha256": "da231b4ad748263b37d47e799c19b05e4339e2a0c0befd695729c6c19b136b1f", "loc": 1 },
+    { "path": "EVIDENCE/T0/deviations.md", "sha256": "becce2182461a98afd913c3f283dd13e85c9b55a5c4df5caa4c7ac75c6b9a2e3", "loc": 1 }
   ],
+  "manifest_self_note": "EVIDENCE/T0/manifest.json is this file; its own sha256 is not listed because it would be self-referential.",
   "commands_run": [
-    "python3 (inspect CWD, SHA-256 of uploaded inputs, line count & indexed extraction of legacy_Index.html)"
-  ],
-  "commands_to_finalize_locally": [
-    "mkdir -p legacy docs EVIDENCE/T0/audits EVIDENCE/T0/tests",
-    "cp legacy_Index.html legacy/index.html && sha256sum legacy/index.html",
-    "grep -n \"Math.random\\|document\\.\\|Date.now\\|performance.now\" docs/FEEL_SPEC.md > EVIDENCE/T0/audits/forbidden_tokens.txt || true",
-    "wc -l docs/*.md > EVIDENCE/T0/audits/loc.txt"
+    "python3 hashlib.sha256 verify of inputs (legacy_Index.html, v16_spec.docx, TICKET_PACKET_T0.md)",
+    "cp legacy_Index.html legacy/index.html (byte-identical; hash re-verified)",
+    "grep -rn 'Math.random|document\\.|Date.now|performance.now' docs/FEEL_SPEC.md > EVIDENCE/T0/audits/forbidden_tokens.txt",
+    "wc -l docs/*.md > EVIDENCE/T0/audits/loc.txt",
+    "sha256sum across all 10 deliverable files (recorded above)"
   ]
 }
