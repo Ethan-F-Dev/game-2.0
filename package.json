@@ -1,0 +1,9 @@
+{
+  "name": "campus-moba-v16",
+  "version": "16.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js"
+  }
+}

@@ -98,3 +98,157 @@ export function hitTestGroundProjectile(proj, target) {
   if (target.zHeight > 0.4) return false; // Leaping fighter clears ground skill-shot
   return circlesOverlap(proj.x, proj.y, proj.radius, target.x, target.y, target.radius);
 }
+═══════════════════════════════════════════════════════════════
+TICKET T1 FIX — 6 Test Failures
+═══════════════════════════════════════════════════════════════
+
+You delivered T1. `npm test` reports 15 pass / 6 fail. Fix exactly these
+6 failures. Do not change design or add features. Do not touch legacy/,
+docs/, EVIDENCE/T0/. Do not install dependencies.
+
+# Failures to fix
+
+## A. 1-tick status decay on apply (2 tests)
+
+Failing:
+- "abyss_claw S1 ... fluorescent mark" — expected 120, got 119
+- "abyss_claw S3 ... stun 27t" — expected 27, got 26
+
+Root cause: tickBuffsAndStatus runs in World.step step 1 before/alongside
+scheduled actions, so status values set during a scheduled action decay
+by 1 in the same tick.
+
+Fix (choose one — document choice in deviations.md):
+  (a) Decay statuses at END of tick, after scheduled actions fire.
+  (b) Store appliedTick on each status; skip decay on the apply tick.
+  (c) Apply statuses with +1 margin (27 set = 26 effective; adjust tests).
+
+Recommendation: (b). It's explicit and rollback-obvious.
+
+## B. Event field collision (2 tests)
+
+Failing:
+- "tai S1 spawns magma_abyss zone" — expected zoneSpawnTick 8, got null
+- "tai S2 ... stationary_flame_field" — expected 1 ZONE_SPAWN, got 0
+
+Root cause: World.emitEvent spreads payload AFTER setting type.
+spawnZone/spawnProjectile payloads include `type: zone.type` / `type:
+proj.type` — which overwrites the event type. So ev.type === 'magma_abyss'
+not 'ZONE_SPAWN'. Tests checking ev.type === 'ZONE_SPAWN' never match.
+Same bug is latent in PROJ_SPAWN.
+
+Fix:
+  1. In spawnZone: rename payload `type` → `zoneType`
+  2. In spawnProjectile: rename payload `type` → `projType`
+  3. Add guard in emitEvent: throw if payload.type, payload.eventKey,
+     payload.tick, or payload.id is defined (prevents future collisions)
+  4. Update tests to use ev.zoneType / ev.projType for specific type
+     checks (but keep `ev.type === 'ZONE_SPAWN'` for the event kind)
+
+## C. Test bug (1 test)
+
+Failing:
+- "abyss_claw S2 leap clears Tai S2 ground projectile" — expected claw HP
+  2070, got 1998
+
+Root cause: Test bug, not code bug. Tai cast S2 while stationary →
+stationaryZone=true → projectile hit (330 dmg) → flame field spawned →
+field ticked 72 DoT within the 30-tick window. Total 402 not 330.
+
+Fix: add `moveX: 1` (or moveY) to the Tai cast input in the grounded
+control run. Moving while casting sets stationaryZone=false → no field
+spawns → only 330 damage lands → test matches.
+
+## D. Hard-rule violation (1 test)
+
+Failing:
+- "Hard Rules static audit" — World.js is 263 lines, limit is 250
+
+Fix: split World.js to stay <= 250 lines per file. Suggested split:
+- Move _applyFighterInput out of World.js. Best target: CombatResolver.js
+  (already handles combat ticking) or new WorldInput.js. Call as
+  `applyFighterInput(world, fighter, input)` from World.step.
+- Result target: World.js ~180-200 lines.
+
+# Acceptance after fix
+
+- `npm test` exits 0 with 21/21 pass
+- No new files outside src/logic/** and tests/**
+- No file in src/logic/** exceeds 250 lines
+- Zero forbidden tokens still
+- Update EVIDENCE/T1/deviations.md with:
+  * which fix option you chose for bucket A
+  * the payload field renames for bucket B
+  * that bucket C was a test bug (not code)
+  * how you split World.js for bucket D
+
+# Deliverables
+
+- Fixed src/logic/*.js files
+- Fixed tests (only the 3 test files that need it)
+- Updated EVIDENCE/T1/deviations.md
+- Reply with full `npm test` output
+
+# WHEN DONE
+1. Paste the full `npm test` output (should show 21 pass)
+2. Paste the updated EVIDENCE/T1/deviations.md
+3. STOP. Do not start T2.
+
+═══════════════════════════════════════════════════════════════
+═══════════════════════════════════════════════════════════════
+TICKET T1 FIX ROUND 2 — Single LOC violation
+═══════════════════════════════════════════════════════════════
+
+npm test: 20 pass / 1 fail. The only remaining failure is:
+
+  src/logic/roster/abyssClaw.js exceeds 250 lines (261)
+
+All functional tests pass. This is purely a line-count limit fix.
+
+# Task
+
+Split src/logic/roster/abyssClaw.js so it is <= 250 lines, keeping
+all behavior identical (the tests for abyss_claw are currently green
+and must remain green).
+
+# Suggested approach
+
+Extract hero-agnostic helper functions to a shared module:
+- src/logic/roster/helpers.js (new file, pure ES module, no DOM)
+- Move: applySectorToEnemies, aimAtNearestEnemy, computeLockDashDest,
+  clampArenaPos, cdValue — OR a subset if they're the biggest win
+- Update abyssClaw.js to import them
+- If tai.js uses the same helpers, update tai.js to import from the
+  same module (don't duplicate)
+- Update roster/index.js if needed
+
+# Hard rules (unchanged from T1)
+
+- No file in src/logic/** may exceed 250 lines
+- Zero forbidden tokens (no document, window, canvas, ctx, Math.random,
+  Date.now, performance.now, setTimeout, setInterval, WORLD_W, WORLD_H)
+- No new dependencies
+- Do not change any game behavior — all 21 tests must pass after the split
+- Do not touch: legacy/, docs/, EVIDENCE/T0/, EVIDENCE/T1/ (I update those)
+
+# Acceptance
+
+- `npm test` exits 0 with 21/21 pass
+- Every file in src/logic/** is <= 250 lines
+- No forbidden tokens
+
+# Deliverables
+
+- New src/logic/roster/helpers.js (or wherever you put shared code)
+- Modified src/logic/roster/abyssClaw.js
+- Modified src/logic/roster/tai.js if it now imports helpers
+- Modified src/logic/roster/index.js if it needs re-exports
+- Reply with the full `npm test` output (should show 21 pass)
+- Reply with `wc -l src/logic/**/*.js` so I can see all files are under 250
+
+# WHEN DONE
+1. Paste npm test output (21 pass)
+2. Paste the wc -l output
+3. Append a short note to your reply about what was extracted
+4. STOP. T1 closes after my review.
+═══════════════════════════════════════════════════════════════

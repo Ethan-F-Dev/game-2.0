@@ -1,0 +1,50 @@
+{
+  "ticket": "T1",
+  "date_utc": "2026-12-20T00:00:00Z",
+  "status": "complete",
+  "test_result": {
+    "total": 21,
+    "pass": 21,
+    "fail": 0,
+    "exit_code": 0
+  },
+  "files": [
+    { "path": "package.json", "sha256": "85b6bdb69bda3e9955744c1ca05b51bfe472d79640eed5f1025a984a925a404d", "loc": 8 },
+    { "path": "src/logic/Constants.js", "sha256": "2973d178af1cd95581f200d9e6734bd146e2d5d9cfdf57faae018512ea7c2273", "loc": 179 },
+    { "path": "src/logic/Prng.js", "sha256": "aa11bc5d4b92dab526701ff070f74d5b8a03582ac942c849e0498cdc3383aa62", "loc": 27 },
+    { "path": "src/logic/Geometry2D.js", "sha256": "e802ad002d23ef066a72b6a6a960fa775c6375f0e062ff3d363d4af16bde7baa", "loc": 39 },
+    { "path": "src/logic/BuffSystem.js", "sha256": "41e2275fb59bdd34ba1695b2505398670e61b094daa76b40f9faaccb5bc97323", "loc": 129 },
+    { "path": "src/logic/DamagePipeline.js", "sha256": "919b1b302fb1e097544dbd61a9faab9cdee63a8d48061aa980cb1d111159df9e", "loc": 123 },
+    { "path": "src/logic/Fighter.js", "sha256": "8677239f999329f8be5b2ed6beac52d48b80d71d7c09ac4aeea1cfb073b63e3f", "loc": 126 },
+    { "path": "src/logic/World.js", "sha256": "ed49a84ddf8dc7b87d9e893d7a1635b1f160bb98a32fe386a1f7fb73f0546676", "loc": 216 },
+    { "path": "src/logic/WorldInput.js", "sha256": "454c0422fb06d2549a4ff6aea8c42becaeb741e4d14250954da78bfd42c22c5f", "loc": 56 },
+    { "path": "src/logic/CombatResolver.js", "sha256": "e2594e020d43cc9527c9b6840079808b6ad303b2c529eda037d68140c75e593a", "loc": 174 },
+    { "path": "src/logic/Mode1v1.js", "sha256": "d5bc5e65fc2df8a983be78fe695662e70114306cc5dd1727b6dced43027e54d1", "loc": 58 },
+    { "path": "src/logic/Mode2v2.js", "sha256": "af2284cf32f992062c86071ffeeae3766fc277848a280a9070d5da990001f113", "loc": 76 },
+    { "path": "src/logic/roster/helpers.js", "sha256": "fe64fac289185786c6a903bccd132b9d5913dc1e47fb4f87d9e32592750fc221", "loc": 57 },
+    { "path": "src/logic/roster/abyssClaw.js", "sha256": "89990ff950fe0154c8ab416a4887c1ba3edf00e3041dd8db3326580bfb5fdccf", "loc": 212 },
+    { "path": "src/logic/roster/tai.js", "sha256": "5ef306a114240de0482f3f472502ee66dfbb3ad038ca3fac2aad2739c28f5597", "loc": 200 },
+    { "path": "src/logic/roster/index.js", "sha256": "34badc851dee69dd209fe6d16dc3c172040114db2d7689dd8cd899559e4d8412", "loc": 20 },
+    { "path": "tests/determinism.test.js", "sha256": "e5bf9721fb36830c7325459536bce8e882680bd5822886bb20dd60549409b33f", "loc": 96 },
+    { "path": "tests/geometry_zheight.test.js", "sha256": "bff8717774bf080cb62dd67e2c5fd73619394b1a04041fa0a420bb8bce9e7094", "loc": 72 },
+    { "path": "tests/abyss_claw.test.js", "sha256": "cf52de9a567e5799af92e43c145bdd57558851bf41eb6d981e07c7c6f2d5fe25", "loc": 122 },
+    { "path": "tests/tai.test.js", "sha256": "9a7e5de2a7e1b286bb4f38c5d040abc9bda7b0a3098d6a817e99a3d3b9b09673", "loc": 123 },
+    { "path": "tests/pipeline_modes_rules.test.js", "sha256": "6696f792cd4d731c466c705d09175724a842e1423d2b23ceafb413f92256ab71", "loc": 140 }
+  ],
+  "manifest_self_note": "manifest.json is this file; its own sha256 is not listed (self-referential).",
+  "evidence_files": [
+    "EVIDENCE/T1/REPORT.md",
+    "EVIDENCE/T1/manifest.json",
+    "EVIDENCE/T1/deviations.md",
+    "EVIDENCE/T1/tests/output.txt",
+    "EVIDENCE/T1/tests/output_initial_fail.txt",
+    "EVIDENCE/T1/audits/forbidden_tokens.txt",
+    "EVIDENCE/T1/audits/loc.txt"
+  ],
+  "commands_run": [
+    "npm test (21/21 pass, exit 0)",
+    "grep forbidden tokens > audits/forbidden_tokens.txt (0 matches)",
+    "wc -l src/logic/*.js src/logic/roster/*.js > audits/loc.txt (max 216, all <= 250)",
+    "sha256sum on all 21 delivered files (recorded above)"
+  ]
+}

@@ -1,0 +1,159 @@
+
+> campus-moba-v16@16.0.0 test
+> node --test tests/*.test.js
+
+✔ abyss_claw basic ATK deals 240 dmg at tick +4 with 20-tick cooldown and alternating hands (2.891883ms)
+✖ abyss_claw S1 dashes 215px over 10 ticks, resets ATK cd, and empowers ATK for 390 + 120t mark (2.532241ms)
+✔ abyss_claw S2 leaps with 0.75 zHeight and hits 165/165/220 at ticks 11/18/25 (1.318363ms)
+✖ abyss_claw S3 matches Decision D1: 280/310/460 at ticks 14/26/39, stun 27t & knockup 0.72 on hit 3 (0.839358ms)
+✔ two Worlds with identical seed and inputs produce bit-identical state and eventKeys (13.913312ms)
+✔ saveState/loadState rollback resimulation matches uninterrupted timeline exactly (5.366786ms)
+✔ saveState and loadState execute well under the 0.2 ms rollback budget (6.871878ms)
+✔ Geometry2D sector coreBypassDist=48 forgives point-blank hits even facing away (1.008655ms)
+✔ hitTestGroundProjectile evades when target.zHeight > 0.4 (0.230231ms)
+✖ abyss_claw S2 leap clears Tai S2 ground projectile while grounded fighter gets hit (3.117293ms)
+✔ zHeight decays at 0.0317 per tick after knockup when not dashing (0.279662ms)
+✔ 5-stage DamagePipeline applies mitigation then shield absorption before HP and triggers KO cleanly (3.930975ms)
+✔ Mode1v1 ends on KO and transitions to OVERTIME at tick 5400 (1.406407ms)
+✔ Mode2v2 wins only when entire enemy team is eliminated (0.835581ms)
+✔ Arena clamps fighters strictly inside 1280x720 centered at (0, 0) (0.999276ms)
+✖ Hard Rules static audit: <=250 lines/file, zero forbidden APIs, deterministic eventKeys (1.750691ms)
+✔ tai passive heals 32 HP at tick 72 and every 96 ticks thereafter (5.54041ms)
+✔ tai ATK uses D1 25-tick cooldown and deals 225 damage after 5-tick windup (1.25797ms)
+✖ tai S1 spawns magma_abyss zone after 7t windup that pulls enemy inward and ticks 68 DoT (2.208365ms)
+✖ tai S2 moving fires projectile only; S2 stationary spawns stationary_flame_field on hit (1.146632ms)
+✔ tai S3 grants 30% damage mitigation (0.7x) for 360 ticks and orbiting dragon deals 145 with 29t lockout (1.993124ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 15
+ℹ fail 6
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 412.125271
+
+✖ failing tests:
+
+test at tests/abyss_claw.test.js:36:1
+✖ abyss_claw S1 dashes 215px over 10 ticks, resets ATK cd, and empowers ATK for 390 + 120t mark (2.532241ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  119 !== 120
+  
+      at TestContext.<anonymous> (file:///workspaces/game-2.0/tests/abyss_claw.test.js:56:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:387:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 119,
+    expected: 120,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/abyss_claw.test.js:87:1
+✖ abyss_claw S3 matches Decision D1: 280/310/460 at ticks 14/26/39, stun 27t & knockup 0.72 on hit 3 (0.839358ms)
+  AssertionError [ERR_ASSERTION]: hit 3 must apply 27-tick stun under D1
+  
+  26 !== 27
+  
+      at TestContext.<anonymous> (file:///workspaces/game-2.0/tests/abyss_claw.test.js:119:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: 26,
+    expected: 27,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/geometry_zheight.test.js:34:1
+✖ abyss_claw S2 leap clears Tai S2 ground projectile while grounded fighter gets hit (3.117293ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  1998 !== 2070
+  
+      at TestContext.<anonymous> (file:///workspaces/game-2.0/tests/geometry_zheight.test.js:45:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 1998,
+    expected: 2070,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/pipeline_modes_rules.test.js:101:1
+✖ Hard Rules static audit: <=250 lines/file, zero forbidden APIs, deterministic eventKeys (1.750691ms)
+  AssertionError [ERR_ASSERTION]: /workspaces/game-2.0/src/logic/World.js exceeds 250 lines (263)
+      at TestContext.<anonymous> (file:///workspaces/game-2.0/tests/pipeline_modes_rules.test.js:126:12)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: false,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }
+
+test at tests/tai.test.js:45:1
+✖ tai S1 spawns magma_abyss zone after 7t windup that pulls enemy inward and ticks 68 DoT (2.208365ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  null !== 8
+  
+      at TestContext.<anonymous> (file:///workspaces/game-2.0/tests/tai.test.js:61:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: null,
+    expected: 8,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at tests/tai.test.js:67:1
+✖ tai S2 moving fires projectile only; S2 stationary spawns stationary_flame_field on hit (1.146632ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  0 !== 1
+  
+      at TestContext.<anonymous> (file:///workspaces/game-2.0/tests/tai.test.js:91:10)
+      at Test.runInAsyncScope (node:async_hooks:227:14)
+      at Test.run (node:internal/test_runner/test:1402:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:974:18)
+      at Test.postRun (node:internal/test_runner/test:1542:19)
+      at Test.run (node:internal/test_runner/test:1467:12)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 0,
+    expected: 1,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+exit code: 1

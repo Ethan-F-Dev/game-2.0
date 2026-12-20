@@ -1,0 +1,34 @@
+
+> campus-moba-v16@16.0.0 test
+> node --test tests/*.test.js
+
+✔ abyss_claw basic ATK deals 240 dmg at tick +4 with 20-tick cooldown and alternating hands (3.992959ms)
+✔ abyss_claw S1 dashes 215px over 10 ticks, resets ATK cd, and empowers ATK for 390 + 120t mark (0.918276ms)
+✔ abyss_claw S2 leaps with 0.75 zHeight and hits 165/165/220 at ticks 11/18/25 (1.333211ms)
+✔ abyss_claw S3 matches Decision D1: 280/310/460 at ticks 14/26/39, stun 27t & knockup 0.72 on hit 3 (0.725485ms)
+✔ two Worlds with identical seed and inputs produce bit-identical state and eventKeys (17.807116ms)
+✔ saveState/loadState rollback resimulation matches uninterrupted timeline exactly (4.487092ms)
+✔ saveState and loadState execute well under the 0.2 ms rollback budget (5.921261ms)
+✔ Geometry2D sector coreBypassDist=48 forgives point-blank hits even facing away (0.971735ms)
+✔ hitTestGroundProjectile evades when target.zHeight > 0.4 (0.23566ms)
+✔ abyss_claw S2 leap clears Tai S2 ground projectile while grounded fighter gets hit (3.214536ms)
+✔ zHeight decays at 0.0317 per tick after knockup when not dashing (0.261228ms)
+✔ 5-stage DamagePipeline applies mitigation then shield absorption before HP and triggers KO cleanly (1.831702ms)
+✔ Mode1v1 ends on KO and transitions to OVERTIME at tick 5400 (1.312062ms)
+✔ Mode2v2 wins only when entire enemy team is eliminated (0.591495ms)
+✔ Arena clamps fighters strictly inside 1280x720 centered at (0, 0) (0.475218ms)
+✔ Hard Rules static audit: <=250 lines/file, zero forbidden APIs, deterministic eventKeys (2.555604ms)
+✔ tai passive heals 32 HP at tick 72 and every 96 ticks thereafter (5.19375ms)
+✔ tai ATK uses D1 25-tick cooldown and deals 225 damage after 5-tick windup (1.256557ms)
+✔ tai S1 spawns magma_abyss zone after 7t windup that pulls enemy inward and ticks 68 DoT (1.384216ms)
+✔ tai S2 moving fires projectile only; S2 stationary spawns stationary_flame_field on hit (1.601933ms)
+✔ tai S3 grants 30% damage mitigation (0.7x) for 360 ticks and orbiting dragon deals 145 with 29t lockout (2.096827ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 428.817261
+exit code: 0
