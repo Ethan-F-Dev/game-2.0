@@ -1,0 +1,48 @@
+{
+  "ticket": "T3",
+  "date_utc": "2026-12-21T00:00:00Z",
+  "status": "complete",
+  "test_result": {
+    "total": 31,
+    "pass": 31,
+    "fail": 0,
+    "exit_code": 0
+  },
+  "files_delivered": [
+    { "path": "package.json", "sha256": "b94cd6fd3edd0371a2efa18196879d70732d91ca320d333b56057cc9d43eaef9", "loc": 18, "status": "modified" },
+    { "path": "index.html", "sha256": "f169a42c8dca998ac1e6e14088a38f4da167e1984eb078dc0bb097ad4f360607", "loc": 172, "status": "modified" },
+    { "path": "vite.config.js", "sha256": "320350dced549cebe2ae248283028ee7ae0fdbb36576a694f70cfbd755f3a30d", "loc": 2, "status": "new (added by user)" },
+    { "path": "src/game/ViewportSync.js", "sha256": "702a292be3352862c735e3480d0e5a43b586d073fa82f3934cdd1a770c9bf9d1", "loc": 41, "status": "new" },
+    { "path": "src/game/AnimationController.js", "sha256": "88ec70535817b705ca041f813565bb5776c5b4ca1cbf44ffe2371bf96990276d", "loc": 72, "status": "new" },
+    { "path": "src/game/BackgroundManager.js", "sha256": "f711ff6dd5a428cb8dad19b04afacefcf476d6cc83ff66c5dd22f9ffea82ad1b", "loc": 173, "status": "new" },
+    { "path": "src/game/VfxManager.js", "sha256": "729b2e6e3e3aac7af247c979029c5a45a841bcefbad264b2a001b80ae1c362c1", "loc": 505, "status": "new" },
+    { "path": "src/game/StubHeroRenderer.js", "sha256": "560c5d4ddce3a265b52999d37e8deb9be5c5fbdb3a6bb4d677d73306d8a539e4", "loc": 187, "status": "new" },
+    { "path": "src/game/Renderer.js", "sha256": "6c1406033cab2429be6be8399816673577a6d2eec2a55483d125b68a8720147f", "loc": 205, "status": "new" },
+    { "path": "src/main.js", "sha256": "0a3d497d0884fa016092a40a318b4bd6df7668c081644e838eec6081df5f3cc2", "loc": 235, "status": "new" },
+    { "path": "tests/t3_presentation.test.js", "sha256": "9050cae9993ddf3251868627bc5152cd28a0cdf41f492d9267d98e85dbe51890", "loc": 113, "status": "new" }
+  ],
+  "logic_unchanged_since": {
+    "commit": "12258fa (T2 merge)",
+    "verified_by": "audits/git_diff_logic.txt (empty)",
+    "note": "src/logic/** and tests/ T1+T2 tests untouched in T3"
+  },
+  "evidence_files": [
+    "EVIDENCE/T3/REPORT.md",
+    "EVIDENCE/T3/manifest.json",
+    "EVIDENCE/T3/deviations.md",
+    "EVIDENCE/T3/tests/output.txt",
+    "EVIDENCE/T3/audits/forbidden_tokens.txt",
+    "EVIDENCE/T3/audits/loc.txt",
+    "EVIDENCE/T3/audits/git_diff_logic.txt"
+  ],
+  "manifest_self_note": "manifest.json is this file; its own sha256 is not listed (self-referential).",
+  "commands_run": [
+    "npm test (31/31 pass, exit 0)",
+    "npm install -D vite (dev-only dependency)",
+    "npm install-scripts approve esbuild (postinstall script approval)",
+    "grep forbidden tokens src/logic/** > audits/forbidden_tokens.txt (0 matches)",
+    "wc -l src/logic/*.js src/logic/roster/*.js > audits/loc.txt (max 241)",
+    "git diff src/logic/ > audits/git_diff_logic.txt (empty — logic untouched)",
+    "sha256sum on all 11 T3 delivered files (recorded above)"
+  ]
+}
