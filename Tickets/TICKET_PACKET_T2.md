@@ -81,3 +81,69 @@ s3: {
   ai: { intent: 'EXECUTE_ULT', maxRange: 340, minHpRatioToCast: 0.65 },
   timeline: [ ... ]
 }
+═══════════════════════════════════════════════════════════════
+TICKET T2 FIX — BotController.js LOC violation
+═══════════════════════════════════════════════════════════════
+
+npm test: 25/27 pass. 2 fail. Both fail on the same LOC violation:
+
+  src/logic/BotController.js = 285 lines (hard limit 250)
+
+Failing tests:
+- tests/bot_controller.test.js  "Hard Rules 1, 7, 10"
+- tests/pipeline_modes_rules.test.js  "Hard Rules static audit"
+
+# Task
+
+Split src/logic/BotController.js so it is <= 250 lines. All 27 tests
+must pass after the split. Zero behavior change.
+
+# Suggested split
+
+Extract the 4 pure helper functions to a new file
+src/logic/BotHelpers.js:
+
+- evaluateSkill(skillDef, ctx)
+- computePreferredRange(skills, selfHpRatio, enemyHpRatio)
+- computeHazardVector(world, fighter, strafeDir)
+- computeAimAngle(fighter, target, mem, dist, ai)
+
+Also move the two constants:
+- WALL_MARGIN
+- PROJECTILE_LOOKAHEAD_TICKS
+
+BotController.js imports them from BotHelpers.js and keeps only the
+class + memory state. Target: ~180 lines.
+
+# Hard rules (unchanged)
+
+- No file in src/logic/** may exceed 250 lines
+- No new dependencies
+- Zero forbidden tokens (no document, window, canvas, ctx, Math.random,
+  Date.now, performance.now, setTimeout, setInterval, WORLD_W, WORLD_H)
+- BotController.js must still have ZERO heroId branching (no string
+  literals 'abyss_claw' or 'tai', no `heroId ===` regex match)
+- No behavior change — all 27 tests must pass
+
+# Do NOT touch
+
+- src/logic/roster/abyssClaw.js (237 LOC — under limit, leave alone)
+- src/logic/roster/tai.js (241 LOC — under limit, leave alone)
+- tests/bot_controller.test.js, tests/pipeline_modes_rules.test.js
+- Any T1 core file
+- tests/ — no test changes needed
+
+# Deliverables
+
+- New src/logic/BotHelpers.js (~90 lines)
+- Modified src/logic/BotController.js (~180 lines)
+- Reply with:
+  1. npm test output (27/27 pass)
+  2. wc -l src/logic/BotController.js src/logic/BotHelpers.js
+  3. Updated deviations.md entry noting the split
+
+# WHEN DONE
+1. Paste npm test output (27 pass)
+2. Paste wc -l output
+3. STOP. T2 closes after my review.
+═══════════════════════════════════════════════════════════════
