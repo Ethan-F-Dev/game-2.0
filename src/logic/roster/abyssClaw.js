@@ -23,6 +23,31 @@ export const abyssClawHero = {
     moveAnimTicks: S.moveAnimTicks,
   },
 
+  skills: Object.freeze({
+    atk: Object.freeze({
+      cooldownTicks: S.atk.cooldownTicks,
+      windupTicks: S.atk.windupTicks,
+      ai: Object.freeze({ intent: 'MELEE_POKE', range: S.atk.sectorRange, priority: 20 }),
+    }),
+    s1: Object.freeze({
+      cooldownTicks: S.s1.cooldownTicks,
+      ai: Object.freeze({ intent: 'GAP_CLOSE', minRange: 165, maxRange: 360, priority: 70 }),
+    }),
+    s2: Object.freeze({
+      cooldownTicks: S.s2.cooldownTicks,
+      ai: Object.freeze({ intent: 'BURST_COMBO', maxRange: 320, priority: 80 }),
+    }),
+    s3: Object.freeze({
+      cooldownTicks: S.s3.cooldownTicks,
+      ai: Object.freeze({
+        intent: 'EXECUTE_ULT',
+        maxRange: 340,
+        minHpRatioToCast: 0.65,
+        priority: 100,
+      }),
+    }),
+  }),
+
   createCustomBag() {
     return {
       atkHand: 'right',
