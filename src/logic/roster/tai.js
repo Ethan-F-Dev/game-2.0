@@ -18,6 +18,47 @@ export const taiHero = {
     moveAnimTicks: S.moveAnimTicks,
   },
 
+  skills: Object.freeze({
+    atk: Object.freeze({
+      cooldownTicks: S.atk.cooldownTicks,
+      windupTicks: S.atk.windupTicks,
+      ai: Object.freeze({ intent: 'MELEE_POKE', range: S.atk.sectorRange, priority: 20 }),
+    }),
+    s1: Object.freeze({
+      cooldownTicks: S.s1.cooldownTicks,
+      windupTicks: S.s1.windupTicks,
+      ai: Object.freeze({
+        intent: 'ZONE_CONTROL',
+        minRange: 40,
+        maxRange: 290,
+        idealRange: S.s1.castOffset,
+        priority: 75,
+      }),
+    }),
+    s2: Object.freeze({
+      cooldownTicks: S.s2.cooldownTicks,
+      windupTicks: S.s2.windupTicks,
+      ai: Object.freeze({
+        intent: 'SKILLSHOT',
+        minRange: 110,
+        maxRange: 480,
+        projectileSpeed: S.s2.projectile.speedPerTick,
+        preferStationary: true,
+        priority: 85,
+      }),
+    }),
+    s3: Object.freeze({
+      cooldownTicks: S.s3.cooldownTicks,
+      windupTicks: S.s3.windupTicks,
+      ai: Object.freeze({
+        intent: 'DEFENSIVE_ULT',
+        maxRange: 240,
+        maxSelfHpRatio: 0.85,
+        priority: 95,
+      }),
+    }),
+  }),
+
   createCustomBag() {
     return {
       atkHand: 'right',

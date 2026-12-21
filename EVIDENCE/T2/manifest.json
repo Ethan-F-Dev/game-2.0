@@ -1,0 +1,37 @@
+{
+  "ticket": "T2",
+  "date_utc": "2026-12-21T00:00:00Z",
+  "status": "complete",
+  "test_result": {
+    "total": 27,
+    "pass": 27,
+    "fail": 0,
+    "exit_code": 0
+  },
+  "files_delivered": [
+    { "path": "src/logic/BotController.js", "sha256": "0706ec89f58b3337a1ca5be932a7384547a68c48a3e69333d51b6189fc43ba63", "loc": 177, "status": "new" },
+    { "path": "src/logic/BotHelpers.js", "sha256": "7e098a3433d8e4e3b1c5b1485e80826fbe5003c5adcc761424790fed3885f7c4", "loc": 133, "status": "new" },
+    { "path": "src/logic/roster/abyssClaw.js", "sha256": "65ab12a8240ab679e7724c3808452a12a03710f3a20cc589e2171dd72a5a09df", "loc": 237, "status": "modified (added ai metadata)" },
+    { "path": "src/logic/roster/tai.js", "sha256": "bda4b267a01642f4777799c0a3c48a08a71031fa3829905f01a46ac11458d40c", "loc": 241, "status": "modified (added ai metadata)" },
+    { "path": "tests/bot_controller.test.js", "sha256": "1bc484c2a33bdaa85ebbb37d6c5351557ab50e02d2770c6345380b2899c11a63", "loc": 288, "status": "new" }
+  ],
+  "unchanged_since_t1": {
+    "commit": "30811e9",
+    "note": "All other files in src/logic/** and tests/** unchanged from T1 close"
+  },
+  "evidence_files": [
+    "EVIDENCE/T2/REPORT.md",
+    "EVIDENCE/T2/manifest.json",
+    "EVIDENCE/T2/deviations.md",
+    "EVIDENCE/T2/tests/output.txt",
+    "EVIDENCE/T2/audits/forbidden_tokens.txt",
+    "EVIDENCE/T2/audits/loc.txt"
+  ],
+  "manifest_self_note": "manifest.json is this file; its own sha256 is not listed (self-referential).",
+  "commands_run": [
+    "npm test (27/27 pass, exit 0)",
+    "grep forbidden tokens > audits/forbidden_tokens.txt (0 matches)",
+    "wc -l src/logic/*.js src/logic/roster/*.js tests/*.js > audits/loc.txt (max 241 for logic files, 288 for test file)",
+    "sha256sum on all 5 T2 delivered files (recorded above)"
+  ]
+}
