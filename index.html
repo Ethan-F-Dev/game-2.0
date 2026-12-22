@@ -19,6 +19,10 @@
       padding: 10px;
       gap: 8px;
       overflow: hidden;
+      touch-action: manipulation;
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
     }
     .stage-wrap {
       position: relative;
@@ -32,6 +36,12 @@
       overflow: hidden;
       box-shadow: 0 14px 40px rgba(0, 0, 0, 0.7);
       touch-action: none;
+    }
+    .stage-wrap.portrait-arena {
+      aspect-ratio: 9 / 16;
+      width: auto;
+      height: calc(100vh - 76px);
+      max-width: 100%;
     }
     canvas#arenaCanvas {
       width: 100%;
@@ -168,6 +178,10 @@
       <button class="act" id="btnResetMatch">↻ Reset</button>
     </div>
   </div>
+  <!-- Touch controls container -->
+  <div id="touchRoot" style="position:fixed;inset:0;pointer-events:none;z-index:40;"></div>
+  <!-- Mode selector container -->
+  <div id="modeSelectorRoot" style="position:fixed;inset:0;pointer-events:none;z-index:50;"></div>
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
