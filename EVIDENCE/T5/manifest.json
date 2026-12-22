@@ -1,0 +1,72 @@
+{
+  "ticket": "T5",
+  "date_utc": "2026-12-22T13:46:58.798Z",
+  "status": "complete",
+  "test_result": {
+    "total": 70,
+    "pass": 70,
+    "fail": 0,
+    "exit_code": 0
+  },
+  "files": [
+    {
+      "path": "src/ui/InputState.js",
+      "sha256": "8a2a6ab4d897ab5bcb6038cd8d48d260102e95a9fdf8d80279402937a2e0aa29",
+      "loc": 42
+    },
+    {
+      "path": "src/ui/LayoutManager.js",
+      "sha256": "d27bf7cd8d5448699d546c8e216a951b8650c3bc24f401aa18b4e4b93ca87759",
+      "loc": 51
+    },
+    {
+      "path": "src/ui/TouchControls.js",
+      "sha256": "fd021229031067e9d3f53213725df51be03b5b964d045f2de397fb253ed0c864",
+      "loc": 207
+    },
+    {
+      "path": "src/ui/ModeSelector.js",
+      "sha256": "19bb2573374e01deb2f801f0346a1b3632b24716783b5f110619a1d862837626",
+      "loc": 70
+    },
+    {
+      "path": "src/game/Renderer.js",
+      "sha256": "75c2a55a0c19d6b42e6586f53c5246b28d1d845d60956135ce3c94dda13ef64f",
+      "loc": 335
+    },
+    {
+      "path": "src/main.js",
+      "sha256": "ba0a801c06781d44a26849bc72479c6aa107d8764c4031039363c9627cf8b05d",
+      "loc": 420
+    },
+    {
+      "path": "index.html",
+      "sha256": "5d9b4aa3c303c5a400fa4ef30de653f72e700822d6feccfbe82bfd51c46f221e",
+      "loc": 187
+    },
+    {
+      "path": "tests/t5_ui.test.js",
+      "sha256": "8d1feeaf393aa4a1553f07d31ced7eb7485d5640e8af8c2c0fdc3b26e728742a",
+      "loc": 134
+    }
+  ],
+  "evidence_files": [
+    "EVIDENCE/T5/REPORT.md",
+    "EVIDENCE/T5/manifest.json",
+    "EVIDENCE/T5/deviations.md",
+    "EVIDENCE/T5/tests/output.txt",
+    "EVIDENCE/T5/audits/forbidden_tokens.txt",
+    "EVIDENCE/T5/audits/loc.txt",
+    "EVIDENCE/T5/audits/git_diff_logic.txt",
+    "EVIDENCE/T5/audits/git_diff_heroes.txt",
+    "EVIDENCE/T5/audits/git_diff_other_game.txt"
+  ],
+  "commands_run": [
+    "npm test (70/70 pass, exit 0)",
+    "grep DUAL_90|dual_90|±90 src/ tests/ index.html (only comment in Renderer.js:43)",
+    "git diff src/logic/ (empty)",
+    "git diff src/game/heroes/ (empty)",
+    "git diff VfxManager/BackgroundManager/ViewportSync/AnimationController (empty)",
+    "grep forbidden tokens (empty)"
+  ]
+}

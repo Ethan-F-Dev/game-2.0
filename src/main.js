@@ -1,4 +1,4 @@
-// src/main.js — Wires authoritative World + BotController to Canvas 2D presentation layer
+// src/main.js — Wires authoritative World + BotController + T5 Touch/Mode UI to Canvas 2D
 
 import { World } from './logic/World.js';
 import { BotController } from './logic/BotController.js';
@@ -13,13 +13,36 @@ import { AnimationController } from './game/AnimationController.js';
 import { BackgroundManager } from './game/BackgroundManager.js';
 import { VfxManager } from './game/VfxManager.js';
 import { Renderer } from './game/Renderer.js';
+import { InputState } from './ui/InputState.js';
+import {
+  MODES,
+  computeArenaRotation,
+  computeHpBarDirections,
+  computeSpawnPositions,
+  computeControlLayout,
+  isDualMode,
+} from './ui/LayoutManager.js';
+import { createTouchControls } from './ui/TouchControls.js';
+import { createModeSelector } from './ui/ModeSelector.js';
+
+// Prevent iOS Safari double-tap zoom + pinch gestures on the game surface
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+document.addEventListener('gesturechange', (e) => e.preventDefault());
+document.addEventListener('gestureend', (e) => e.preventDefault());
+document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
 
 const FIXED_STEP_MS = 1000 / TICK_RATE_HZ;
 const MAX_FRAME_DELTA_MS = 100;
 
+const IS_TOUCH =
+  (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ||
+  (typeof window !== 'undefined' && 'ontouchstart' in window);
+
 const canvas = document.getElementById('arenaCanvas');
 const ctx = canvas.getContext('2d');
 const stageWrap = document.getElementById('stageWrap');
+const touchRoot = document.getElementById('touchRoot') || document.body;
+const modeSelectorRoot = document.getElementById('modeSelectorRoot') || document.body;
 
 const viewport = new ViewportSync(canvas, ARENA_WIDTH, ARENA_HEIGHT);
 const animationController = new AnimationController();
@@ -33,7 +56,7 @@ const renderer = new Renderer({
   animationController,
 });
 
-// UI elements
+// HUD elements
 const p1NameLabel = document.getElementById('p1NameLabel');
 const p2NameLabel = document.getElementById('p2NameLabel');
 const p1HpText = document.getElementById('p1HpText');
@@ -48,28 +71,132 @@ const bannerSub = document.getElementById('bannerSub');
 let showHitbox = false;
 let world = null;
 let botP2 = null;
+let currentMode = MODES.BOT_1V1;
 
-// Human P1 input state
+// Per-player input states (single source of truth for casts + touch movement)
+const inputStates = {
+  p1: new InputState(),
+  p2: new InputState(),
+};
+let p1Controls = null;
+let p2Controls = null;
+let modeSelector = null;
+
+// Desktop keyboard + mouse state for P1
 const keys = Object.create(null);
 const pointerWorld = { x: 240, y: 0, active: false };
-const queuedActions = { atk: false, s1: false, s2: false, s3: false };
 
 function syncSimTime(w) {
   w.simTimeMs = w.tick * FIXED_STEP_MS;
 }
 
+function syncStageOrientation() {
+  const rot = computeArenaRotation(currentMode);
+  stageWrap.classList.toggle('portrait-arena', rot === 90 || rot === -90);
+  viewport.resize();
+}
+
+function screenPointToWorld(clientX, clientY) {
+  const pos = viewport.screenToWorld(clientX, clientY);
+  const rot = computeArenaRotation(currentMode);
+  if (rot !== 90 && rot !== -90) return pos;
+
+  const dpr = viewport.dpr || 1;
+  const cssW = canvas.width / dpr;
+  const cssH = canvas.height / dpr;
+  const rotatedScale = Math.min(cssW / ARENA_HEIGHT, cssH / ARENA_WIDTH);
+  const scaleFactor = viewport.scale > 0 && rotatedScale > 0 ? rotatedScale / viewport.scale : 1;
+  const sx = pos.x / scaleFactor;
+  const sy = pos.y / scaleFactor;
+
+  // Inverse of ctx.rotate(-90deg) is +90deg: (sx, sy) -> (-sy, sx)
+  return rot === -90 ? { x: -sy, y: sx } : { x: sy, y: -sx };
+}
+
+function screenMoveToWorld(mx, my) {
+  const rot = computeArenaRotation(currentMode);
+  if (rot === -90) return { mx: -my, my: mx };
+  if (rot === 90) return { mx: my, my: -mx };
+  return { mx, my };
+}
+
+function rebuildTouchControls() {
+  if (p1Controls) {
+    p1Controls.destroy();
+    p1Controls = null;
+  }
+  if (p2Controls) {
+    p2Controls.destroy();
+    p2Controls = null;
+  }
+
+  const layout = computeControlLayout(currentMode);
+  if (!IS_TOUCH || !layout.p1) return;
+
+  if (layout.p1.visible) {
+    p1Controls = createTouchControls({
+      container: touchRoot,
+      playerId: 'p1',
+      onMove: (x, y) => {
+        pointerWorld.active = false;
+        inputStates.p1.setMovement(x, y);
+      },
+      onCast: (slot) => {
+        pointerWorld.active = false;
+        inputStates.p1.queueCast(slot);
+      },
+      anchor: layout.p1.joystick,
+      buttonsAnchor: layout.p1.buttons,
+      rotated: layout.p1.rotated,
+      visible: layout.p1.visible,
+    });
+  }
+
+  if (layout.p2 && layout.p2.visible) {
+    p2Controls = createTouchControls({
+      container: touchRoot,
+      playerId: 'p2',
+      onMove: (x, y) => inputStates.p2.setMovement(x, y),
+      onCast: (slot) => inputStates.p2.queueCast(slot),
+      anchor: layout.p2.joystick,
+      buttonsAnchor: layout.p2.buttons,
+      rotated: layout.p2.rotated,
+      visible: layout.p2.visible,
+    });
+  }
+}
+
 function createMatch(seed = 1337) {
-  world = new World({ seed });
+  const spawns = computeSpawnPositions(currentMode);
+  world = new World({
+    seed,
+    fighters: [
+      { id: 'p1', heroId: 'tai', team: 'cyan', ...spawns.p1 },
+      { id: 'p2', heroId: 'abyss_claw', team: 'crimson', ...spawns.p2 },
+    ],
+  });
   syncSimTime(world);
-  botP2 = new BotController({ fighterId: 'p2', difficulty: 'normal' });
+
+  inputStates.p1.reset();
+  inputStates.p2.reset();
+
+  if (currentMode === MODES.BOT_1V1) {
+    botP2 = new BotController({ fighterId: 'p2', difficulty: 'normal' });
+  } else {
+    botP2 = null;
+  }
+
   backgroundManager.clear();
   vfxManager.reset();
-  queuedActions.atk = false;
-  queuedActions.s1 = false;
-  queuedActions.s2 = false;
-  queuedActions.s3 = false;
   matchBanner.classList.add('hidden');
   updateHud();
+}
+
+function onModeChange(newMode) {
+  currentMode = newMode;
+  syncStageOrientation();
+  rebuildTouchControls();
+  createMatch(1337);
 }
 
 function getBotInput(bot, w, fighterId) {
@@ -81,58 +208,67 @@ function getBotInput(bot, w, fighterId) {
   return null;
 }
 
-function buildHumanInput(fighter) {
-  let mx = 0;
-  let my = 0;
-  if (keys.w || keys.arrowup) my -= 1;
-  if (keys.s || keys.arrowdown) my += 1;
-  if (keys.a || keys.arrowleft) mx -= 1;
-  if (keys.d || keys.arrowright) mx += 1;
+function buildPlayerInput(playerId, fighter) {
+  const baseInput = inputStates[playerId].consume();
+  let screenMx = baseInput.moveX;
+  let screenMy = baseInput.moveY;
 
-  const len = Math.hypot(mx, my);
-  if (len > 0) {
-    mx /= len;
-    my /= len;
+  // Keyboard movement for P1 (works on desktop and touchscreen laptops alike)
+  if (playerId === 'p1') {
+    let kbX = 0;
+    let kbY = 0;
+    if (keys.w || keys.arrowup) kbY -= 1;
+    if (keys.s || keys.arrowdown) kbY += 1;
+    if (keys.a || keys.arrowleft) kbX -= 1;
+    if (keys.d || keys.arrowright) kbX += 1;
+    const kbLen = Math.hypot(kbX, kbY);
+    if (kbLen > 0) {
+      screenMx = kbX / kbLen;
+      screenMy = kbY / kbLen;
+    }
   }
 
+  // Transform screen-space movement into world-space (handles -90° portrait arena)
+  const { mx, my } = screenMoveToWorld(screenMx, screenMy);
+
+  // Aim: mouse aim for P1 when mouse is active; auto-aim at nearest enemy on touch / P2
   let aimAngle = fighter ? (fighter.facingAngle ?? 0) : 0;
-  if (fighter && pointerWorld.active) {
+  if (playerId === 'p1' && pointerWorld.active && fighter) {
     aimAngle = Math.atan2(pointerWorld.y - fighter.y, pointerWorld.x - fighter.x);
-  } else if (len > 0) {
+  } else if (IS_TOUCH || playerId === 'p2') {
+    if (fighter) {
+      const enemy = world.findNearestEnemy(fighter);
+      if (enemy) {
+        aimAngle = Math.atan2(enemy.y - fighter.y, enemy.x - fighter.x);
+      } else if (Math.hypot(mx, my) > 0.05) {
+        aimAngle = Math.atan2(my, mx);
+      }
+    }
+  } else if (Math.hypot(mx, my) > 0.05) {
     aimAngle = Math.atan2(my, mx);
   }
 
-  const input = {
+  return {
     moveX: mx,
     moveY: my,
     aimAngle,
-    aimX: pointerWorld.x,
-    aimY: pointerWorld.y,
-    atk: queuedActions.atk,
-    s1: queuedActions.s1,
-    s2: queuedActions.s2,
-    s3: queuedActions.s3,
+    cast: baseInput.cast,
   };
-
-  // Consume one-shot action edges for this tick
-  queuedActions.atk = false;
-  queuedActions.s1 = false;
-  queuedActions.s2 = false;
-  queuedActions.s3 = false;
-
-  return input;
 }
 
 function updateHud() {
   const p1 = world.getFighter('p1');
   const p2 = world.getFighter('p2');
+  const dual = isDualMode(currentMode);
+
   if (p1) {
     p1NameLabel.textContent = `P1: ${p1.heroId} (Cyan)`;
     p1HpText.textContent = `${Math.ceil(p1.hp)} / ${p1.maxHp}`;
     p1HpBar.style.width = `${Math.max(0, (p1.hp / p1.maxHp) * 100)}%`;
   }
   if (p2) {
-    p2NameLabel.textContent = `BOT: ${p2.heroId} (Crimson)`;
+    const p2Tag = dual ? 'P2' : 'BOT';
+    p2NameLabel.textContent = `${p2Tag}: ${p2.heroId} (Crimson)`;
     p2HpText.textContent = `${Math.ceil(p2.hp)} / ${p2.maxHp}`;
     p2HpBar.style.width = `${Math.max(0, (p2.hp / p2.maxHp) * 100)}%`;
   }
@@ -145,19 +281,24 @@ function updateHud() {
   matchClockPill.textContent = `${mins}:${secs}${phaseTag} • T${world.tick}`;
 
   if (world.matchState.phase === 'FINISHED') {
+    const p2WinTitle = dual ? 'P2 VICTORY!' : 'BOT VICTORY!';
     bannerTitle.textContent =
       world.matchState.winnerId === 'p1'
         ? 'P1 VICTORY!'
         : world.matchState.winnerId === 'p2'
-          ? 'BOT VICTORY!'
+          ? p2WinTitle
           : 'DRAW!';
     bannerSub.textContent = `Reason: ${world.matchState.reason || 'KO'} (Tick ${world.tick})`;
     matchBanner.classList.remove('hidden');
   }
 }
 
-// Viewport resize handling
+// Viewport resize + iPad orientation handling
 window.addEventListener('resize', () => viewport.resize());
+window.addEventListener('orientationchange', () => {
+  viewport.resize();
+  setTimeout(() => viewport.resize(), 100);
+});
 if (typeof ResizeObserver !== 'undefined') {
   new ResizeObserver(() => viewport.resize()).observe(stageWrap);
 }
@@ -166,12 +307,12 @@ if (typeof ResizeObserver !== 'undefined') {
 window.addEventListener('keydown', (e) => {
   const k = e.key.toLowerCase();
   keys[k] = true;
-  if (k === 'j' || k === 'f') queuedActions.atk = true;
-  if (k === 'q' || k === 'g') queuedActions.s1 = true;
-  if (k === 'e' || k === 'h') queuedActions.s2 = true;
+  if (k === 'j' || k === 'f') inputStates.p1.queueCast('atk');
+  if (k === 'q' || k === 'g') inputStates.p1.queueCast('s1');
+  if (k === 'e' || k === 'h') inputStates.p1.queueCast('s2');
   if (k === ' ' || k === 'r') {
     e.preventDefault();
-    queuedActions.s3 = true;
+    inputStates.p1.queueCast('s3');
   }
 });
 
@@ -179,20 +320,26 @@ window.addEventListener('keyup', (e) => {
   keys[e.key.toLowerCase()] = false;
 });
 
+window.addEventListener('blur', () => {
+  for (const k of Object.keys(keys)) keys[k] = false;
+});
+
 canvas.addEventListener('pointermove', (e) => {
-  const pos = viewport.screenToWorld(e.clientX, e.clientY);
+  if (e.pointerType === 'touch') return;
+  const pos = screenPointToWorld(e.clientX, e.clientY);
   pointerWorld.x = pos.x;
   pointerWorld.y = pos.y;
   pointerWorld.active = true;
 });
 
 canvas.addEventListener('pointerdown', (e) => {
+  if (e.pointerType === 'touch') return;
   if (e.button === 0) {
-    const pos = viewport.screenToWorld(e.clientX, e.clientY);
+    const pos = screenPointToWorld(e.clientX, e.clientY);
     pointerWorld.x = pos.x;
     pointerWorld.y = pos.y;
     pointerWorld.active = true;
-    queuedActions.atk = true;
+    inputStates.p1.queueCast('atk');
   }
 });
 
@@ -205,8 +352,17 @@ document.getElementById('btnClearScars').onclick = () => backgroundManager.clear
 document.getElementById('btnResetMatch').onclick = () => createMatch((world.tick + 1337) >>> 0);
 document.getElementById('btnRematch').onclick = () => createMatch((world.tick + 1337) >>> 0);
 
-// Fixed 60 Hz simulation accumulator + presentation loop
+// Initialize UI + default Bot 1v1 match
+modeSelector = createModeSelector({
+  container: modeSelectorRoot,
+  initialMode: currentMode,
+  onChange: onModeChange,
+});
+syncStageOrientation();
+rebuildTouchControls();
 createMatch(1337);
+
+// Fixed 60 Hz simulation accumulator + presentation loop
 let lastFrameTs = null;
 let accumulatorMs = 0;
 
@@ -218,17 +374,45 @@ function frame(nowTs) {
 
   while (accumulatorMs >= FIXED_STEP_MS) {
     const p1 = world.getFighter('p1');
-    const p1Input = buildHumanInput(p1);
-    const p2Input = getBotInput(botP2, world, 'p2');
+    const p2 = world.getFighter('p2');
+    const p1Input = buildPlayerInput('p1', p1);
+
+    let p2Input = null;
+    if (isDualMode(currentMode)) {
+      p2Input = buildPlayerInput('p2', p2);
+    } else if (botP2) {
+      p2Input = getBotInput(botP2, world, 'p2');
+    }
+
     const tickEvents = world.step({ p1: p1Input, p2: p2Input });
     syncSimTime(world);
+
+    // Issue 1 (Option B): Inject fighter position onto HIT/HEAL/STATUS_* events lacking x, y
+    for (let i = 0; i < tickEvents.length; i++) {
+      const ev = tickEvents[i];
+      if (ev.x === undefined && ev.y === undefined) {
+        const lookupId = ev.targetId || ev.fighterId || ev.id;
+        let f = lookupId ? world.getFighter(lookupId) : null;
+        if (!f && typeof ev.id === 'string' && ev.id.includes('_')) {
+          f = world.getFighter(ev.id.split('_')[0]);
+        }
+        if (f) {
+          ev.x = f.x;
+          ev.y = f.y;
+        }
+      }
+    }
 
     // Consume every tick's events immediately so catch-up ticks never drop VFX
     vfxManager.consumeEvents(tickEvents, world.simTimeMs, backgroundManager);
     accumulatorMs -= FIXED_STEP_MS;
   }
 
-  renderer.render(world, { showHitbox });
+  renderer.render(world, {
+    showHitbox,
+    hpBarDirections: computeHpBarDirections(currentMode),
+    arenaRotation: computeArenaRotation(currentMode),
+  });
   updateHud();
   requestAnimationFrame(frame);
 }

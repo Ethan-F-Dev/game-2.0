@@ -40,6 +40,22 @@ export class Renderer {
     this.viewport.beginWorldFrame(ctx);
 
     ctx.save();
+    // Optional ±90° portrait arena rotation (used by dual_180 without touching ViewportSync)
+    if (options.arenaRotation === 90 || options.arenaRotation === -90) {
+      const canvasEl = this.viewport && this.viewport.canvas;
+      if (canvasEl && this.viewport.scale > 0) {
+        const dpr = this.viewport.dpr || 1;
+        const cssW = canvasEl.width / dpr;
+        const cssH = canvasEl.height / dpr;
+        const rotatedScale = Math.min(cssW / ARENA_HEIGHT, cssH / ARENA_WIDTH);
+        if (Number.isFinite(rotatedScale) && rotatedScale > 0) {
+          const scaleFactor = rotatedScale / this.viewport.scale;
+          ctx.scale(scaleFactor, scaleFactor);
+        }
+      }
+      ctx.rotate((options.arenaRotation * Math.PI) / 180);
+    }
+
     // Clip to logical arena bounds so camera shake / VFX stay inside letterbox frame
     ctx.beginPath();
     ctx.rect(ARENA_MIN_X, ARENA_MIN_Y, ARENA_WIDTH, ARENA_HEIGHT);
@@ -180,7 +196,7 @@ export class Renderer {
       ctx.restore();
 
       // Universal overlays (drawn after hero body)
-      this._renderFighterOverlays(ctx, f, simTimeMs);
+      this._renderFighterOverlays(ctx, f, simTimeMs, options);
 
       // Hitbox debug (T3 preserved)
       if (options.showHitbox && !f.isDead && f.hp > 0) {
@@ -207,7 +223,7 @@ export class Renderer {
     }
   }
 
-  _renderFighterOverlays(ctx, f, simTimeMs) {
+  _renderFighterOverlays(ctx, f, simTimeMs, options = {}) {
     const status = f.status || {};
 
     // Hit flash — additive white circle
@@ -262,11 +278,12 @@ export class Renderer {
       }
     }
 
-    // HP bar (T4 always 'up'; T5 will wire options.hpBarDirections)
-    this._drawHpBar(ctx, f, 'up');
+    // HP bar direction (defaults to 'up' if options.hpBarDirections is absent)
+    const dir = (options.hpBarDirections && options.hpBarDirections[f.id]) || 'up';
+    this._drawHpBar(ctx, f, dir, options.arenaRotation || 0);
   }
 
-  _drawHpBar(ctx, fighter, direction = 'up') {
+  _drawHpBar(ctx, fighter, direction = 'up', arenaRotation = 0) {
     const hpRatio = fighter.maxHp > 0
       ? Math.max(0, Math.min(1, fighter.hp / fighter.maxHp))
       : 0;
@@ -283,6 +300,10 @@ export class Renderer {
 
     ctx.save();
     ctx.translate(fighter.x + off.x, fighter.y + off.y);
+    if (arenaRotation === 90 || arenaRotation === -90) {
+      // Keep the 52x6 HP bar horizontal on screen in rotated portrait arena
+      ctx.rotate((-arenaRotation * Math.PI) / 180);
+    }
     ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
     ctx.fillRect(-barW / 2, -barH / 2, barW, barH);
     ctx.fillStyle = teamColor;
