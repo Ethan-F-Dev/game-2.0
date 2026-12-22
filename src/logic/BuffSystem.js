@@ -1,17 +1,41 @@
-// src/logic/BuffSystem.js — Dirty-flag stat recomputation, buffs, shields, and CC timers
+// src/logic/BuffSystem.js — Dirty-flag stat recomputation, buffs, shields, immunities, and CC timers
 
 export function applyBuff(fighter, buffSpec, world = null) {
+  if (fighter.statsDirty) recomputeStats(fighter);
+  const category = buffSpec.category ?? 'buff';
+
+  if (category === 'debuff' && fighter.debuffImmune) {
+    if (world) world.emitEvent('DEBUFF_IMMUNE', fighter.id, { buffId: buffSpec.id });
+    return null;
+  }
+  if (category === 'control' && fighter.ccImmune) {
+    if (world) world.emitEvent('CC_IMMUNE', fighter.id, { buffId: buffSpec.id, ccType: 'buff' });
+    return null;
+  }
+
   const existingIdx = fighter.buffs.findIndex((b) => b.id === buffSpec.id);
   const record = {
     id: buffSpec.id,
     sourceId: buffSpec.sourceId ?? fighter.id,
-    remainingTicks: Math.max(1, buffSpec.durationTicks | 0),
+    remainingTicks: buffSpec.durationTicks === Infinity
+      ? Infinity
+      : Math.max(1, buffSpec.durationTicks | 0),
     appliedTick: world ? world.tick : -1,
     shieldRemaining: buffSpec.shield > 0 ? buffSpec.shield : 0,
+    category,
+    cleansable: Boolean(buffSpec.cleansable),
+    ccImmune: Boolean(buffSpec.ccImmune),
+    debuffImmune: Boolean(buffSpec.debuffImmune),
+    shieldType: buffSpec.shieldType ?? 'all',
+    attackTypeFilter: buffSpec.attackTypeFilter ?? 'all',
+    maxDamagePerHit: buffSpec.maxDamagePerHit ?? Infinity,
     mods: {
       damageMitigation: buffSpec.damageMitigation ?? 0,
       speedMult: buffSpec.speedMult ?? 1,
       empoweredAtk: Boolean(buffSpec.empoweredAtk),
+      attackMult: buffSpec.attackMult ?? 1,
+      physicalDef: buffSpec.physicalDef ?? 0,
+      specialDef: buffSpec.specialDef ?? 0,
     },
   };
 
@@ -27,6 +51,7 @@ export function applyBuff(fighter, buffSpec, world = null) {
     world.emitEvent('BUFF_APPLY', fighter.id, {
       buffId: record.id,
       durationTicks: record.remainingTicks,
+      category: record.category,
     });
   }
   return record;
@@ -49,19 +74,44 @@ export function hasBuff(fighter, buffId) {
   return fighter.buffs.some((b) => b.id === buffId);
 }
 
-export function consumeShield(fighter, incomingDamage) {
+export function consumeShield(
+  fighter,
+  incomingDamage,
+  damageType = 'physical',
+  attackType = 'melee',
+) {
   if (incomingDamage <= 0 || fighter.shield <= 0) return 0;
+
+  const eligible = [];
+  for (let i = 0; i < fighter.buffs.length; i++) {
+    const b = fighter.buffs[i];
+    if (b.shieldRemaining <= 0) continue;
+    if (b.shieldType !== 'all' && b.shieldType !== damageType) continue;
+    if (b.attackTypeFilter !== 'all' && b.attackTypeFilter !== attackType) continue;
+    if (b.maxDamagePerHit !== Infinity && incomingDamage > b.maxDamagePerHit) continue;
+    eligible.push({ b, idx: i });
+  }
+
+  eligible.sort((a, b) => {
+    const aSpecific = a.b.shieldType === 'all' ? 1 : 0;
+    const bSpecific = b.b.shieldType === 'all' ? 1 : 0;
+    if (aSpecific !== bSpecific) return aSpecific - bSpecific;
+
+    const aMax = a.b.maxDamagePerHit;
+    const bMax = b.b.maxDamagePerHit;
+    if (aMax !== bMax) return aMax < bMax ? -1 : 1;
+
+    return b.idx - a.idx;
+  });
+
   let remaining = incomingDamage;
   let absorbed = 0;
-
-  for (let i = 0; i < fighter.buffs.length && remaining > 0; i++) {
-    const b = fighter.buffs[i];
-    if (b.shieldRemaining > 0) {
-      const take = Math.min(b.shieldRemaining, remaining);
-      b.shieldRemaining -= take;
-      remaining -= take;
-      absorbed += take;
-    }
+  for (let i = 0; i < eligible.length && remaining > 0; i++) {
+    const b = eligible[i].b;
+    const take = Math.min(b.shieldRemaining, remaining);
+    b.shieldRemaining -= take;
+    remaining -= take;
+    absorbed += take;
   }
 
   if (absorbed > 0) {
@@ -71,6 +121,23 @@ export function consumeShield(fighter, incomingDamage) {
   return absorbed;
 }
 
+export function cleanseDebuffs(fighter, world = null) {
+  const removed = [];
+  for (let i = fighter.buffs.length - 1; i >= 0; i--) {
+    const b = fighter.buffs[i];
+    if ((b.category === 'debuff' || b.category === 'control') && b.cleansable) {
+      removed.push(b.id);
+      fighter.buffs.splice(i, 1);
+    }
+  }
+  if (removed.length > 0) {
+    fighter.statsDirty = true;
+    recomputeStats(fighter);
+    if (world) world.emitEvent('CLEANSE', fighter.id, { removed });
+  }
+  return removed;
+}
+
 export function recomputeStats(fighter) {
   if (!fighter.statsDirty) return;
 
@@ -78,6 +145,11 @@ export function recomputeStats(fighter) {
   let mitigation = 0;
   let shieldTotal = 0;
   let empoweredAtk = false;
+  let attackMult = 1;
+  let physicalDefAdd = 0;
+  let specialDefAdd = 0;
+  let ccImmune = false;
+  let debuffImmune = false;
 
   for (let i = 0; i < fighter.buffs.length; i++) {
     const b = fighter.buffs[i];
@@ -85,11 +157,21 @@ export function recomputeStats(fighter) {
     mitigation += b.mods.damageMitigation;
     shieldTotal += b.shieldRemaining;
     if (b.mods.empoweredAtk) empoweredAtk = true;
+    attackMult *= b.mods.attackMult;
+    physicalDefAdd += b.mods.physicalDef;
+    specialDefAdd += b.mods.specialDef;
+    if (b.ccImmune) ccImmune = true;
+    if (b.debuffImmune) debuffImmune = true;
   }
 
   fighter.moveSpeed = fighter.baseMoveSpeed * speedMult;
   fighter.damageMitigation = mitigation > 0.9 ? 0.9 : mitigation < 0 ? 0 : mitigation;
   fighter.shield = shieldTotal;
+  fighter.attackMult = attackMult;
+  fighter.physicalDef = Math.max(0, (fighter.basePhysicalDef || 0) + physicalDefAdd);
+  fighter.specialDef = Math.max(0, (fighter.baseSpecialDef || 0) + specialDefAdd);
+  fighter.ccImmune = ccImmune;
+  fighter.debuffImmune = debuffImmune;
 
   if (fighter.heroId === 'abyss_claw') {
     fighter.customBag.hasEmpoweredAtk = empoweredAtk;
@@ -103,6 +185,7 @@ export function tickBuffsAndStatus(fighter, world) {
   for (let i = fighter.buffs.length - 1; i >= 0; i--) {
     const b = fighter.buffs[i];
     if (b.appliedTick === world.tick) continue;
+    if (b.remainingTicks === Infinity) continue;
     b.remainingTicks -= 1;
     if (b.remainingTicks <= 0) {
       fighter.buffs.splice(i, 1);

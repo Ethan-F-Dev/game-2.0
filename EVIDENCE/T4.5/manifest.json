@@ -1,0 +1,53 @@
+{
+  "ticket": "T4.5",
+  "date_utc": "2026-12-22T06:32:36.194Z",
+  "status": "complete",
+  "test_result": {
+    "total": 47,
+    "pass": 47,
+    "fail": 0,
+    "exit_code": 0
+  },
+  "files": [
+    {
+      "path": "src/logic/Fighter.js",
+      "sha256": "cfb7a2708b9c7ad5de53ff142f252bf5a9e3026fc773a5b02d8ac3d1c0146fb2",
+      "loc": 151
+    },
+    {
+      "path": "src/logic/BuffSystem.js",
+      "sha256": "c962654cbf5ddafc466e1aa12abf1181dceaf27fc5b74c88cbeb64984d01ff64",
+      "loc": 213
+    },
+    {
+      "path": "src/logic/DamagePipeline.js",
+      "sha256": "40b312c4c9b69a2cead70a68dd1c7d55640ba68f3232c553e3b6f1ec5ca07b78",
+      "loc": 153
+    },
+    {
+      "path": "docs/COMBAT_DESIGN.md",
+      "sha256": "20730c62d5792c5d11f4c198b07ee1475ba5050fd423d08e88a27c9194dd7ea8",
+      "loc": 262
+    },
+    {
+      "path": "tests/t4_5_combat_v2.test.js",
+      "sha256": "a742c9dd15145fb095bd44ebddf20625d120ece384fe7e5f4a2221de83203ae4",
+      "loc": 176
+    }
+  ],
+  "evidence_files": [
+    "EVIDENCE/T4.5/REPORT.md",
+    "EVIDENCE/T4.5/manifest.json",
+    "EVIDENCE/T4.5/deviations.md",
+    "EVIDENCE/T4.5/tests/output.txt",
+    "EVIDENCE/T4.5/audits/forbidden_tokens.txt",
+    "EVIDENCE/T4.5/audits/loc.txt",
+    "EVIDENCE/T4.5/audits/git_diff_pres_boundary.txt"
+  ],
+  "commands_run": [
+    "npm test (47/47 pass, exit 0)",
+    "wc -l src/logic/*.js src/logic/*/*.js (max LOC 241, all <= 250)",
+    "grep forbidden tokens src/logic/ (0 matches)",
+    "git diff src/game/ src/logic/roster/ src/logic/Constants.js (0 bytes)"
+  ]
+}

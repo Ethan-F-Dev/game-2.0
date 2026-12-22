@@ -1,0 +1,59 @@
+
+> campus-moba-v16@16.0.0 test
+> node --test tests/*.test.js
+
+[32m✔ abyss_claw basic ATK deals 240 dmg at tick +4 with 20-tick cooldown and alternating hands [90m(4.04946ms)[39m[39m
+[32m✔ abyss_claw S1 dashes 215px over 10 ticks, resets ATK cd, and empowers ATK for 390 + 120t mark [90m(1.075147ms)[39m[39m
+[32m✔ abyss_claw S2 leaps with 0.75 zHeight and hits 165/165/220 at ticks 11/18/25 [90m(1.652305ms)[39m[39m
+[32m✔ abyss_claw S3 matches Decision D1: 280/310/460 at ticks 14/26/39, stun 27t & knockup 0.72 on hit 3 [90m(1.006018ms)[39m[39m
+[32m✔ all roster heroes declare complete ai metadata for atk, s1, s2, s3 [90m(1.068124ms)[39m[39m
+[32m✔ Hard Rules 1, 7, 10: BotController has no heroId branching, no banned APIs, and all T2 logic files <= 250 lines [90m(0.920538ms)[39m[39m
+[32m✔ BotController pilots an arbitrary synthetic hero purely from declarative ai metadata [90m(1.372362ms)[39m[39m
+[32m✔ BotController evades enemy zones and incoming projectiles [90m(0.523667ms)[39m[39m
+[32m✔ default Mode1v1 bot-vs-bot duel finishes decisively and deterministically [90m(22.642663ms)[39m[39m
+[32m✔ 3-minute (10,800-tick) headless bot-vs-bot match is bit-for-bit deterministic and exercises all skills [90m(197.924232ms)[39m[39m
+[32m✔ two Worlds with identical seed and inputs produce bit-identical state and eventKeys [90m(16.952493ms)[39m[39m
+[32m✔ saveState/loadState rollback resimulation matches uninterrupted timeline exactly [90m(6.382995ms)[39m[39m
+[32m✔ saveState and loadState execute well under the 0.2 ms rollback budget [90m(6.603759ms)[39m[39m
+[32m✔ Geometry2D sector coreBypassDist=48 forgives point-blank hits even facing away [90m(1.583606ms)[39m[39m
+[32m✔ hitTestGroundProjectile evades when target.zHeight > 0.4 [90m(0.205032ms)[39m[39m
+[32m✔ abyss_claw S2 leap clears Tai S2 ground projectile while grounded fighter gets hit [90m(4.564301ms)[39m[39m
+[32m✔ zHeight decays at 0.0317 per tick after knockup when not dashing [90m(0.258984ms)[39m[39m
+[32m✔ 5-stage DamagePipeline applies mitigation then shield absorption before HP and triggers KO cleanly [90m(4.152713ms)[39m[39m
+[32m✔ Mode1v1 ends on KO and transitions to OVERTIME at tick 5400 [90m(1.358457ms)[39m[39m
+[32m✔ Mode2v2 wins only when entire enemy team is eliminated [90m(0.678987ms)[39m[39m
+[32m✔ Arena clamps fighters strictly inside 1280x720 centered at (0, 0) [90m(0.469797ms)[39m[39m
+[32m✔ Hard Rules static audit: <=250 lines/file, zero forbidden APIs, deterministic eventKeys [90m(2.820305ms)[39m[39m
+[32m✔ Hard Rules 2 & 3: src/game/** imports only Constants.js from logic and never uses Date.now/performance.now [90m(1.61727ms)[39m[39m
+[32m✔ ViewportSync maps screen center and corners to [-640,640] x [-360,360] across aspect ratios [90m(0.393544ms)[39m[39m
+[32m✔ AnimationController derives deterministic phaseT strictly from simTimeMs [90m(0.282948ms)[39m[39m
+[32m✔ VfxManager deduplicates world.events[] via processedKeys and advances via simTimeMs [90m(1.021687ms)[39m[39m
+[32m✔ defence formula: 100/(100+def) reduces physical and special separately [90m(2.006847ms)[39m[39m
+[32m✔ attackMult buff multiplies raw damage [90m(0.379919ms)[39m[39m
+[32m✔ ccImmune blocks stun and knockup, emits CC_IMMUNE [90m(0.346157ms)[39m[39m
+[32m✔ ccImmune expires — subsequent stun applies [90m(1.308533ms)[39m[39m
+[32m✔ debuffImmune blocks debuffs, allows buffs [90m(0.439581ms)[39m[39m
+[32m✔ permanent buff (durationTicks Infinity) never expires [90m(3.313937ms)[39m[39m
+[32m✔ typed shield: physical blocks physical, not special [90m(0.40727ms)[39m[39m
+[32m✔ attackTypeFilter: ranged shield blocks ranged, not melee [90m(0.423751ms)[39m[39m
+[32m✔ conditional shield (maxDamagePerHit) absorbs only <= threshold [90m(0.527315ms)[39m[39m
+[32m✔ shield precedence: specific type absorbs before generic [90m(0.638242ms)[39m[39m
+[32m✔ cleanseDebuffs removes cleansable debuffs + control, keeps buffs [90m(0.617783ms)[39m[39m
+[32m✔ backwards compat: defaults preserve T1 behavior [90m(0.179054ms)[39m[39m
+[32m✔ hero renderers and dispatcher are functions [90m(0.924256ms)[39m[39m
+[32m✔ hero renderers draw across all animStates [90m(2.304923ms)[39m[39m
+[32m✔ renderHero dispatches heroId and falls back for unknown [90m(1.292203ms)[39m[39m
+[32m✔ src/game/heroes/** respects import boundary and timing rules [90m(0.549105ms)[39m[39m
+[32m✔ tai passive heals 32 HP at tick 72 and every 96 ticks thereafter [90m(5.685094ms)[39m[39m
+[32m✔ tai ATK uses D1 25-tick cooldown and deals 225 damage after 5-tick windup [90m(1.390988ms)[39m[39m
+[32m✔ tai S1 spawns magma_abyss zone after 7t windup that pulls enemy inward and ticks 68 DoT [90m(1.449707ms)[39m[39m
+[32m✔ tai S2 moving fires projectile only; S2 stationary spawns stationary_flame_field on hit [90m(1.154856ms)[39m[39m
+[32m✔ tai S3 grants 30% damage mitigation (0.7x) for 360 ticks and orbiting dragon deals 145 with 29t lockout [90m(1.822333ms)[39m[39m
+[34mℹ tests 47[39m
+[34mℹ suites 0[39m
+[34mℹ pass 47[39m
+[34mℹ fail 0[39m
+[34mℹ cancelled 0[39m
+[34mℹ skipped 0[39m
+[34mℹ todo 0[39m
+[34mℹ duration_ms 1080.728306[39m

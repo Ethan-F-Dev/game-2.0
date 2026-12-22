@@ -9,29 +9,40 @@ import {
 import { consumeShield, recomputeStats } from './BuffSystem.js';
 
 export function resolveDamage(world, attacker, target, baseDamage, opts = {}) {
-  // Stage 1: Validate target and compute raw attacker damage
+  // Stage 1: Validate + compute raw (with attacker's attackMult)
   if (!target || target.isDead || target.hp <= 0) {
     return { applied: false, finalDamage: 0, absorbed: 0, killed: false };
   }
-  const rawDamage = Math.max(0, baseDamage * (opts.damageMult ?? 1));
+  if (attacker && attacker.statsDirty) recomputeStats(attacker);
+  const attackerMult = attacker ? (attacker.attackMult ?? 1) : 1;
+  const rawDamage = Math.max(0, baseDamage * attackerMult * (opts.damageMult ?? 1));
 
-  // Stage 2: Apply target mitigation (e.g. Tai S3 flame shield 30% reduction)
+  // Stage 2: Defence stat by damage type (100 / (100 + def)) + mitigation
   if (target.statsDirty) recomputeStats(target);
-  const mitigation = target.damageMitigation || 0;
-  const mitigatedDamage = rawDamage * (1 - mitigation);
+  const damageType = opts.damageType ?? 'physical';
+  const attackType = opts.attackType ?? 'melee';
+  const defStat = damageType === 'special'
+    ? (target.specialDef ?? 0)
+    : (target.physicalDef ?? 0);
+  const afterDefence = rawDamage * 100 / (100 + Math.max(0, defStat));
 
-  // Stage 3: Shield absorption before HP reduction
-  const absorbed = consumeShield(target, mitigatedDamage);
+  const mitigation = target.damageMitigation || 0;
+  const mitigatedDamage = afterDefence * (1 - mitigation);
+
+  // Stage 3: Shield absorption (type-aware)
+  const absorbed = consumeShield(target, mitigatedDamage, damageType, attackType);
   const hpDamage = Math.max(0, mitigatedDamage - absorbed);
   if (absorbed > 0) {
     world.emitEvent('SHIELD_ABSORB', target.id, {
       sourceId: attacker ? attacker.id : null,
       absorbed,
       remainingShield: target.shield,
+      damageType,
+      attackType,
     });
   }
 
-  // Stage 4: Apply HP loss, hit reactions, and CC / mark status flags
+  // Stage 4: HP + status flags + CC (with immunity guards)
   target.hp = Math.max(0, target.hp - hpDamage);
   target.status.hitFlashTicks = STATUS_HIT_FLASH_TICKS;
   target.status.hitFlashAppliedTick = world.tick;
@@ -39,25 +50,41 @@ export function resolveDamage(world, attacker, target, baseDamage, opts = {}) {
   target.status.squashAppliedTick = world.tick;
 
   if (opts.stunTicks > 0) {
-    if (opts.stunTicks >= target.status.stunTicks) {
-      target.status.stunTicks = opts.stunTicks;
-      target.status.stunAppliedTick = world.tick;
+    if (target.ccImmune) {
+      world.emitEvent('CC_IMMUNE', target.id, {
+        sourceId: attacker ? attacker.id : null,
+        ccType: 'stun',
+        attemptedTicks: opts.stunTicks,
+      });
+    } else {
+      if (opts.stunTicks >= target.status.stunTicks) {
+        target.status.stunTicks = opts.stunTicks;
+        target.status.stunAppliedTick = world.tick;
+      }
+      world.emitEvent('STATUS_STUN', target.id, {
+        sourceId: attacker ? attacker.id : null,
+        stunTicks: target.status.stunTicks,
+      });
     }
-    world.emitEvent('STATUS_STUN', target.id, {
-      sourceId: attacker ? attacker.id : null,
-      stunTicks: target.status.stunTicks,
-    });
   }
 
   if (opts.knockupZ > 0) {
-    if (opts.knockupZ >= target.zHeight) {
-      target.zHeight = opts.knockupZ;
-      target.status.knockupAppliedTick = world.tick;
+    if (target.ccImmune) {
+      world.emitEvent('CC_IMMUNE', target.id, {
+        sourceId: attacker ? attacker.id : null,
+        ccType: 'knockup',
+        attemptedZ: opts.knockupZ,
+      });
+    } else {
+      if (opts.knockupZ >= target.zHeight) {
+        target.zHeight = opts.knockupZ;
+        target.status.knockupAppliedTick = world.tick;
+      }
+      world.emitEvent('STATUS_KNOCKUP', target.id, {
+        sourceId: attacker ? attacker.id : null,
+        zHeight: target.zHeight,
+      });
     }
-    world.emitEvent('STATUS_KNOCKUP', target.id, {
-      sourceId: attacker ? attacker.id : null,
-      zHeight: target.zHeight,
-    });
   }
 
   if (opts.fluorescentMarkTicks > 0) {
@@ -81,6 +108,8 @@ export function resolveDamage(world, attacker, target, baseDamage, opts = {}) {
     remainingHp: target.hp,
     hitstopTicks: opts.hitstopTicks ?? 0,
     shake: opts.shake ?? 0,
+    damageType,
+    attackType,
   });
 
   // Stage 5: Lethal check and KO cleanup

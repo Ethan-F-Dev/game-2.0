@@ -1,6 +1,6 @@
-# Combat Design Framework v1.0
+# Combat Design Framework v1.1
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Status:** Living document. Applies to all heroes created from T4 forward.  
 **Reference games:** Honor of Kings, Brawl Stars, Street Fighter, League of Legends  
 **Purpose:** Define the skill-expression layer that separates a real brawler from a button-masher.
@@ -154,165 +154,109 @@ Reads as "Type A beats Type B" (~55-60% win-rate advantage — not hard counters
 
 Every hero uses at most **3 distinct statuses**. This creates identity through status choice.
 
-| Status | Effect | Counter | Preferred by |
+### 6.1 Status Catalog
+
+| Status | Category | Effect | Preferred by |
 | :--- | :--- | :--- | :--- |
-| **Stun** | Cannot move or act | None (wait it out) | Tank, Bruiser |
-| **Root** | Cannot move, CAN act | Cleanse, movement skills | Tank, Mage |
-| **Silence** | Cannot cast skills, CAN move | None | Assassin, Mage |
-| **Slow** | Reduced move speed (X%) | Sprint, dash | Mage, Marksman |
-| **Knockback** | Forced position change | None | Tank, Bruiser |
-| **Knockup** | Airborne + Z-height | None | Assassin, Tank |
-| **Shield** | Absorbs damage (X HP) | Damage through it | Support, Tank |
-| **Damage Buff** | +X% next hit | None | Bruiser |
-| **Damage Mitigation** | -X% incoming damage | None | Tank, Support |
-| **Taunt** | Must attack caster | None | Tank |
+| **Stun** | control | Cannot move or act | Tank, Bruiser |
+| **Root** | control | Cannot move, CAN act | Tank, Mage |
+| **Silence** | control | Cannot cast skills, CAN move | Assassin, Mage |
+| **Knockback** | control | Forced position change | Tank, Bruiser |
+| **Knockup** | control | Airborne (zHeight) — evades ground projectiles | Assassin, Tank |
+| **Slow** | debuff | Reduced speedMult (< 1) | Mage, Marksman |
+| **Attack Boost** | buff | mods.attackMult > 1 | Bruiser, Assassin |
+| **Attack Debuff** | debuff | mods.attackMult < 1 | Support, Tank |
+| **Defence Shred** | debuff | mods.physicalDef / specialDef negative | Assassin |
+| **Shield** | buff | Absorbs damage (see §6.3) | Support, Tank |
+| **Damage Mitigation** | buff | -X% incoming (stacks multiplicatively) | Tank, Support |
+| **Superarmor** | buff | ccImmune — blocks CC only | Bruiser, Tank |
+| **Purification** | buff | debuffImmune — blocks non-CC debuffs | Support |
+| **Taunt** | control | Must attack caster | Tank |
 
----
+### 6.2 Two Immunity Flags
 
-## 7. Range Bands
+- **Superarmor** (`ccImmune: true`) — blocks Stun, Root, Silence, Knockback, Knockup
+- **Purification** (`debuffImmune: true`) — blocks Slow, Attack-Debuff, Defence-Shred, other non-CC debuffs
 
-Distance in logical units (arena is 1280×720, half-width 640):
+Both can coexist — a target with both flags blocks everything. A target with only `ccImmune` blocks stun but still takes slow. A target with only `debuffImmune` blocks slow but still takes stun. **Neither blocks buffs.**
 
-| Band | Range | Example |
+### 6.3 Shield Subtypes
+
+Shields carry 3 filter properties (all optional, all default to unrestricted):
+
+| Filter | Values | Behavior |
 | :--- | :--- | :--- |
-| Melee | 0-80 | Basic attacks (most heroes) |
-| Short | 80-150 | Assassin slashes, short projects |
-| Medium | 150-280 | Signature melee, short-range mages |
-| Long | 280-400 | Most skillshots, mages |
-| Very Long | 400+ | Sniper marksman, ultimate-range |
+| `shieldType` | `'physical' \| 'special' \| 'all'` | Only absorbs matching damage type (`'all'` default) |
+| `attackTypeFilter` | `'melee' \| 'ranged' \| 'all'` | Only absorbs matching attack type (`'all'` default) |
+| `maxDamagePerHit` | `number \| Infinity` | Shield only absorbs when incoming ≤ threshold (`Infinity` default) |
 
-**Rule:** A hero's "comfort zone" is the range where their BEST skill hits. Combat happens at one hero's comfort zone or the other's — the one who wins the spacing game chooses where.
+**Precedence** when multiple shields are eligible:
+1. **Specific type first** — `'physical'` or `'special'` shield absorbs physical/special damage before `'all'`
+2. **Smallest `maxDamagePerHit` first** — conditional shields pop before general shields
+3. **Newest first** — most recently applied shield takes precedence on ties
 
----
+Shields can also have `durationTicks: Infinity` (permanent) or `cleansable: true` (removable by cleanse).
 
-## 8. Whiff Punish Rule (The Most Important Rule)
+### 6.4 Defence Stats (per type)
 
-**Every skill has 3 phases:**
-1. **Windup** — you committed, no effect yet
-2. **Active** — the hitbox fires
-3. **Recovery** — you're doing the post-action animation, cannot act
+Each fighter has base defence + buff modifiers:
+- `physicalDef` — reduces physical damage
+- `specialDef` — reduces special damage
 
-**If the active phase misses**, you're in recovery — enemy punishes.
+Formula: **`damage × 100 / (100 + def)`** — LoL-style diminishing returns.
 
-**Rule (hard, from T4+):** Whiff-punishable window = recovery + 4 ticks. During recovery, the fighter is **rooted** (cannot move). This is the single mechanic that separates skilled play from spamming.
+| def | damage taken |
+| :--- | :--- |
+| 0 | 100% |
+| 25 | 80% |
+| 50 | 67% |
+| 100 | 50% |
+| 200 | 33% |
+| 300 | 25% |
 
-**Example (post-T4 Assassin basic ATK):**
-- windup: 6 ticks
-- active: 1 tick
-- recovery: 14 ticks (rooted)
-- **Whiff punishable: 18 ticks (0.30s)**
+Default `physicalDef: 0, specialDef: 0` — no reduction for unarmored heroes. Future heroes assign values per archetype (Tank high, Assassin low).
 
-An enemy standing just outside your ATK range who baits your ATK can hit you back for 18 ticks of free damage. **Spam becomes a losing strategy automatically.**
+### 6.5 Damage Type & Attack Type
 
-**Implementation note:** this requires the engine to support a "root during anim" flag. Not yet implemented in T1. Add in a future ticket (T4 prep or a dedicated "combat feel" ticket).
+Each damage instance has two optional tags (both default):
 
----
+| Field | Values | Default |
+| :--- | :--- | :--- |
+| `damageType` | `'physical' \| 'special'` | `'physical'` |
+| `attackType` | `'melee' \| 'ranged'` | `'melee'` |
 
-## 9. Combo / Sequencer Rules
+**Design freedom:** the assignment of types to skills is a **per-hero design decision**. There is no forced system rule. Examples:
+- abyss_claw S1 dash = physical + melee
+- abyss_claw S3 uppercut = special + melee (chi-infused finisher)
+- tai S2 dragon = physical + ranged (or special + ranged if elemental)
 
-**Rule:** Signature skills should ENABLE combos. Combos are 2+ skills landing in sequence for bonus damage.
+Hero authors document their type choices in the hero file comments. The mechanism is universal; the assignments are creative.
 
-**Rule:** Every hero's optimal combo is documented. It must be achievable in ≤ 2 seconds. Longer combos are uncompetitive in micro-indie matches.
+**Damage flows through:**
+1. `baseDamage × attacker.attackMult × opts.damageMult` → `rawDamage`
+2. `rawDamage × 100 / (100 + target[damageType + 'Def'])` → `afterDefence`
+3. `afterDefence × (1 - target.damageMitigation)` → `afterMitigation`
+4. `consumeShield(target, afterMitigation, damageType, attackType)` → `absorbed`
+5. `afterMitigation - absorbed` → `hpDamage` (min 0)
 
-**Example (post-T4 Assassin):** ATK (basic) → S1 (dash + empower) → ATK (empowered, +damage) → S2 (triple) → escape. Total window ~2.2s.
+### 6.6 Combat System Reference (JS shapes)
 
-**Example (post-T4 Bruiser):** ATK → S1 (zone pull) → ATK (burn in zone) → S2 (dragon projectile).
+**Buff record** (in `fighter.buffs[]`):
 
----
-
-## 10. Design Checklist (Per New Hero, From T4+)
-
-When adding a hero, answer these BEFORE writing code:
-
-### Basic info
-- [ ] Archetype (Assassin/Bruiser/Tank/Mage/Marksman/Support)
-- [ ] Comfort zone (logical units, min-max)
-- [ ] Win condition (burst / sustain / zone / poke / all-in)
-- [ ] Identity: what does this hero do that NO OTHER can?
-
-### Kit
-- [ ] ATK — cooldown ∈ [30, 45] ticks (HARD RULE)
-- [ ] ATK — damage range (relative to other heroes of same archetype)
-- [ ] S1 — signature 1: what does it enable?
-- [ ] S2 — signature 2: what's the follow-up?
-- [ ] S3 — ultimate: what's the win condition?
-- [ ] Passive — sustain pattern (must be HIT-GATED for Bruisers, not passive-over-time)
-- [ ] Combo — optimal sequence in ≤ 2 seconds
-- [ ] Status preferred (max 3 from §6 vocabulary)
-
-### Balance
-- [ ] Matchup vs each existing hero (win / lose / even)
-- [ ] Win rate target across 4+ hero roster: 45-55%
-- [ ] At least 2 "outs" vs each archetype it's supposed to lose to
-
-### Distinctness
-- [ ] What makes this hero UNIQUE vs current roster?
-- [ ] What playstyle does it enable that no existing hero does?
-- [ ] What does it "check" (what meta does it counter)?
-
----
-
-## 11. Application to Current Roster (T1 Heroes — Grandfathered)
-
-### `abyss_claw` (Assassin) — T1 numbers, don't change
-- **Archetype:** Assassin ✓
-- **Comfort zone:** 80-140 ✓
-- **Win condition:** Burst ✓
-- **`atk.cooldownTicks: 20`** — ⚠️ below framework minimum (30-45). Grandfathered at T1. Balance pass in T4.5+.
-- **Status:** Fluorescent mark (signature) — OK
-- **Diagnosis:** kit shape correct; only atk cd too short.
-
-### `tai` (Bruiser) — T1 numbers, don't change
-- **Archetype:** Bruiser ✓
-- **Comfort zone:** 90-170 ✓
-- **Win condition:** Zone control + sustain ✓
-- **`atk.cooldownTicks: 25`** — ⚠️ below framework minimum. Grandfathered at T1.
-- **Passive: 32 HP / 96 ticks = 20 HP/s** — ⚠️ VIOLATES §4.2 rule ("sustain must be hit-gated"). Grandfathered at T1. Balance pass in T4.5+.
-- **Status:** Zone DoT, flame shield mitigation — good identity
-- **Diagnosis:** kit shape correct; passive heal and atk cd too strong.
-
-### Framework Violation Summary (Both Heroes, T1)
-
-| Hero | Constant | Current | Framework requires | Action |
-| :--- | :--- | :--- | :--- | :--- |
-| `abyss_claw` | `atk.cooldownTicks` | 20 | 30-45 | T4.5 balance pass |
-| `tai` | `atk.cooldownTicks` | 25 | 30-45 | T4.5 balance pass |
-| `tai` | `passive.healAmount / interval` | 32 / 96 | hit-gated | T4.5 balance pass |
-
-**Do NOT change T1 tests now.** These are documented as known framework violations. Balance pass ticket (T4.5) will fix them with new test assertions.
-
-### Why the Game Is Still Good at T1 Despite Violations
-The framework's *principles* apply to matchups, spacing, and combos. Even with short ATK cooldowns, the current heroes have:
-- Different archetypes (Assassin vs Bruiser)
-- Different win conditions (burst vs sustain+zone)
-- Different status usage (mark vs zone DoT)
-- Different ultimate patterns (single-target burst vs self-buff AoE)
-
-The framework is not retroactively a "bug fix" — it's a **guidance document for all heroes from T4 forward**. The T1 heroes are the foundation; the T4+ heroes will expose the framework's depth.
-
----
-
-## 12. Implementation Notes for Engineers
-
-- All constants in `src/logic/Constants.js`
-- Each new hero adds a file to `src/logic/roster/<hero_id>.js`
-- Every hero's `ai` metadata includes intent + range conditions (established in T2 — `BotController` relies on this)
-- Design checklists (§10) become test assertions in `tests/hero_<id>.test.js`
-- Whiff-punish rule (§8) requires engine support — add in a future ticket
-
----
-
-## 13. Open Design Questions (Future Decisions)
-
-- [ ] Energy/mana resource? (Adds depth; complicates UI)
-- [ ] "Safe" vs "committed" ATK variants? (Adds skill; more code)
-- [ ] 2v2 comp synergy (tank + marksman vs assassin + mage)? (Needs 6+ roster)
-- [ ] Macro objective for 2v2 (bell orb, tower)? (Out of scope for micro-indie)
-- [ ] Cooldown warm-up (start cold)? (May feel bad in 2-min matches)
-- [ ] Ranged auto-attack vs melee auto-attack distinction? (Design choice per hero)
-
----
-
-## 14. Framework Change Log
-
-- **v1.0** — Initial framework post T1. Addresses "just spam" feedback. Applies to T4+ heroes. T1 heroes grandfathered; balance pass in T4.5.
+```js
+{
+  id, sourceId, remainingTicks, appliedTick, shieldRemaining,
+  category: 'buff' | 'debuff' | 'control',  // default 'buff'
+  cleansable: boolean,                       // default false
+  ccImmune: boolean,                         // default false (superarmor)
+  debuffImmune: boolean,                     // default false (purification)
+  shieldType: 'physical' | 'special' | 'all',   // default 'all'
+  attackTypeFilter: 'melee' | 'ranged' | 'all', // default 'all'
+  maxDamagePerHit: number | Infinity,        // default Infinity
+  mods: {
+    damageMitigation, speedMult, empoweredAtk,
+    attackMult,   // default 1
+    physicalDef,  // default 0 (flat add to base)
+    specialDef,   // default 0 (flat add to base)
+  },
+}
