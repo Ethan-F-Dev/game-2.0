@@ -53,6 +53,13 @@ export function createFighter({ id, heroId, team, x, y, facingAngle = 0 }) {
     buffs: [],
     scheduledActions: [],
     customBag: hero.createCustomBag(),
+    basePhysicalDef: hero.stats.physicalDef ?? 0,
+    physicalDef: hero.stats.physicalDef ?? 0,
+    baseSpecialDef: hero.stats.specialDef ?? 0,
+    specialDef: hero.stats.specialDef ?? 0,
+    attackMult: 1.0,
+    ccImmune: false,
+    debuffImmune: false,
   };
 }
 
@@ -80,10 +87,20 @@ export function cloneFighter(f) {
       remainingTicks: b.remainingTicks,
       appliedTick: b.appliedTick,
       shieldRemaining: b.shieldRemaining,
+      category: b.category,
+      cleansable: b.cleansable,
+      ccImmune: b.ccImmune,
+      debuffImmune: b.debuffImmune,
+      shieldType: b.shieldType,
+      attackTypeFilter: b.attackTypeFilter,
+      maxDamagePerHit: b.maxDamagePerHit,
       mods: {
         damageMitigation: b.mods.damageMitigation,
         speedMult: b.mods.speedMult,
         empoweredAtk: b.mods.empoweredAtk,
+        attackMult: b.mods.attackMult,
+        physicalDef: b.mods.physicalDef,
+        specialDef: b.mods.specialDef,
       },
     };
   }
@@ -123,5 +140,12 @@ export function cloneFighter(f) {
     buffs,
     scheduledActions,
     customBag,
+    basePhysicalDef: f.basePhysicalDef,
+    physicalDef: f.physicalDef,
+    baseSpecialDef: f.baseSpecialDef,
+    specialDef: f.specialDef,
+    attackMult: f.attackMult,
+    ccImmune: f.ccImmune,
+    debuffImmune: f.debuffImmune,
   };
 }
