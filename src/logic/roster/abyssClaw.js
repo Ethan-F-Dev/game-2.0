@@ -21,6 +21,8 @@ export const abyssClawHero = {
     radius: S.radius,
     idleAnimTicks: S.idleAnimTicks,
     moveAnimTicks: S.moveAnimTicks,
+    physicalDef: S.physicalDef,
+    specialDef: S.specialDef,
   },
 
   skills: Object.freeze({
@@ -202,6 +204,8 @@ export const abyssClawHero = {
       });
       applySectorToEnemies(world, fighter, S.atk.sectorRange, degToRad(S.atk.sectorArcDeg), S.atk.damage, {
         skill: 'atk', shake: 2,
+        damageType: S.atk.damageType,
+        attackType: S.atk.attackType,
       });
     } else if (action.kind === 'abyss_emp_atk') {
       world.emitEvent('VFX_DUAL_CLAW', fighter.id, {
@@ -209,6 +213,8 @@ export const abyssClawHero = {
       });
       applySectorToEnemies(world, fighter, S.empAtk.sectorRange, degToRad(S.empAtk.sectorArcDeg), S.empAtk.damage, {
         skill: 'empAtk', fluorescentMarkTicks: S.empAtk.fluorescentMarkTicks, shake: 5,
+        damageType: S.empAtk.damageType,
+        attackType: S.empAtk.attackType,
       });
     } else if (action.kind === 'abyss_s2_hit') {
       aimAtNearestEnemy(world, fighter);
@@ -218,6 +224,8 @@ export const abyssClawHero = {
       });
       applySectorToEnemies(world, fighter, S.s2.sectorRange, degToRad(S.s2.sectorArcDeg), action.damage, {
         skill: `s2_${action.hitIndex}`, shake: 3,
+        damageType: S.s2.damageType,
+        attackType: S.s2.attackType,
       });
     } else if (action.kind === 'abyss_s3_hit') {
       aimAtNearestEnemy(world, fighter);
@@ -232,6 +240,8 @@ export const abyssClawHero = {
         knockupZ: action.knockupZ,
         hitstopTicks: action.hitstopTicks,
         shake: action.style === 'uppercut' ? 11 : 6,
+        damageType: S.s3.damageType,
+        attackType: S.s3.attackType,
       });
     }
   },

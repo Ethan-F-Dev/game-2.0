@@ -1,0 +1,73 @@
+{
+  "ticket": "T4.6",
+  "date_utc": "2026-12-22T11:12:05.303Z",
+  "status": "complete",
+  "test_result": {
+    "total": 55,
+    "pass": 55,
+    "fail": 0,
+    "exit_code": 0
+  },
+  "files": [
+    {
+      "path": "src/logic/Constants.js",
+      "sha256": "ac8dafe19745e1c8f5b152b5fe4bae44e88bad9e30baca175f3634de6aa6a79b",
+      "loc": 200
+    },
+    {
+      "path": "src/logic/roster/helpers.js",
+      "sha256": "078dc08d4ce914a3043f82aa78a9f457a26181e4fc1c3fe88a4ffd9452447a86",
+      "loc": 61
+    },
+    {
+      "path": "src/logic/roster/abyssClaw.js",
+      "sha256": "1f68b7611c3085f6e3225beb63d45935bd99afee182f64a550f56323701c72b0",
+      "loc": 248
+    },
+    {
+      "path": "src/logic/roster/tai.js",
+      "sha256": "3b75c8456e8e01aa62adaf91a2474b25caf6fd7cfd18f81745d6751d4f658675",
+      "loc": 242
+    },
+    {
+      "path": "src/logic/CombatResolver.js",
+      "sha256": "67e026762ebc9d75cfde7bcfa00a0cdf97a0d9f590a445b8f24501b5b957724c",
+      "loc": 181
+    },
+    {
+      "path": "tests/abyss_claw.test.js",
+      "sha256": "881eacbafc1a98edbe4053a4e44ccf55719b3a134c4ff65747559759f968b7f7",
+      "loc": 123
+    },
+    {
+      "path": "tests/tai.test.js",
+      "sha256": "c3d565d785d45d75cd993e27b43a14d9bd0dbd167a9df6a86778049dd506e03d",
+      "loc": 147
+    },
+    {
+      "path": "tests/t4_6_balance.test.js",
+      "sha256": "a41b7a8f17b638a54eceda7861673f4eb8b21d594092dc72de08d9225c861472",
+      "loc": 101
+    },
+    {
+      "path": "docs/COMBAT_DESIGN.md",
+      "sha256": "88087a804f9baee6c9922ed64c0ed9f6aa11b28e17a8f2a8572079a81c4db44b",
+      "loc": 166
+    }
+  ],
+  "evidence_files": [
+    "EVIDENCE/T4.6/REPORT.md",
+    "EVIDENCE/T4.6/manifest.json",
+    "EVIDENCE/T4.6/deviations.md",
+    "EVIDENCE/T4.6/tests/output.txt",
+    "EVIDENCE/T4.6/audits/forbidden_tokens.txt",
+    "EVIDENCE/T4.6/audits/loc.txt",
+    "EVIDENCE/T4.6/audits/git_diff_pres_boundary.txt"
+  ],
+  "commands_run": [
+    "npm test (55/55 pass, exit 0)",
+    "find src/logic -name *.js | xargs wc -l (max <= 250)",
+    "grep forbidden tokens src/logic/ (0 matches, incl passiveHealTicks)",
+    "git diff src/game/ (0 bytes)"
+  ]
+}
