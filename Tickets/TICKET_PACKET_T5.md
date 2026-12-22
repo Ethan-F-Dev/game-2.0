@@ -869,4 +869,325 @@ EVIDENCE/T5/
 7. **Match reset on mode switch** — `createMatch()` must reset `inputStates.p1` and `inputStates.p2` (via `.reset()`), and clear BotController reference for dual mode.
 8. **Touch controls rotation** — P2's controls in 180° mode should have `transform: rotate(180deg)` on the wrapper so P2's joystick input vector is inverted correctly (up = up from P2's view).
 9. **Container pointer-events** — `#touchRoot` and `#modeSelectorRoot` are `pointer-events: none` so canvas gets all touches. Only the actual buttons/joystick elements set `pointer-events: auto`.
-10. **Test 15 (import boundary) — `src/ui/**`** — UI modules can use `document`, `window`, `performance.now` (they're UI). Only the import boundary matters: no `World`/`Fighter`/`DamagePipeline` imports, only `Constants.js` from logic.
+10. **Test 15 (import boundary) — `src/ui/**`** — UI modules can use `document`, `window`, `performance.now` (they're UI). Only the import boundary matters: no `World`/`Fighter`/`DamagePipeline` imports, only `Constants.js` from logic. 
+# TICKET PACKET T5 FIX — Campus MOBA V16 Rebuild
+
+## ROLE
+
+You are the senior engineer who delivered T5. Automated tests pass 70/70 but manual browser verification found 5 issues. Fix all 5, re-verify, and stop. This packet is your complete specification.
+
+## HARD RULES (unchanged from T5)
+
+1. `src/logic/**` imports NOTHING from `src/game/**`, `src/ui/**`, or any browser API — **with one exception for Issue 1 if you choose Option A**.
+2. `src/game/**` imports only pure constants from `src/logic/Constants.js` + sibling `src/game/*` modules.
+3. `src/ui/**` — DOM/Canvas-adjacent UI. MAY use `document`, `window`, `performance.now()`, `requestAnimationFrame`. CANNOT import `World`, `Fighter`, `DamagePipeline`, `BotController`. MAY import from `src/logic/Constants.js` only.
+4. All simulation timing is integer 60 Hz ticks.
+5. No new dependencies.
+6. Files in `src/logic/**` must stay ≤ 250 LOC.
+7. Files in `src/game/**` and `src/ui/**` have no LOC limit.
+8. Every sim state change with a visual effect emits `world.events[]` with deterministic `eventKey`.
+9. **All 55 non-UI tests (T1–T4.6) must still pass unchanged.** Only `tests/t5_ui.test.js` is allowed to be modified.
+10. Do not touch `EVIDENCE/T0..T4.6/`, `legacy/index.html`, `Tickets/TICKET_PACKET_T4.6.md` or earlier packets, `docs/COMBAT_DESIGN.md`, `docs/FEEL_SPEC.md`, `docs/V16_DEVIATION_REGISTER.md`.
+
+## CURRENT STATE
+
+- Branch: `t5/mobile-controls`
+- Tests: **70/70 pass** (55 T1–T4.6 + 15 T5 UI tests)
+- Files delivered in T5: `src/ui/InputState.js`, `src/ui/LayoutManager.js`, `src/ui/TouchControls.js`, `src/ui/ModeSelector.js`, modified `src/game/Renderer.js`, `src/main.js`, `index.html`, new `tests/t5_ui.test.js`
+- Manual browser verification found 5 issues (below)
+
+## THE 5 ISSUES TO FIX
+
+### Issue 1 — Stun / hit effects render at arena center (not on character)
+
+**Symptom:** Hit particles + damage popups + stun stars appear at arena center `(0, 0)` for BOTH characters instead of at the character's position.
+
+**Root cause:** `VfxManager.consumeEvents` reads `ev.x ?? 0, ev.y ?? 0`. The `HIT`, `HEAL`, `STATUS_STUN`, `STATUS_KNOCKUP`, `STATUS_MARK` events emitted by `DamagePipeline.js` and `tai.js` do NOT include `x, y` in their payload — so they fall back to `(0, 0)`.
+
+**Fix — pick ONE option:**
+
+**Option A (clean, touches `src/logic/`):**
+Add `x, y` to the event payloads:
+- In `src/logic/DamagePipeline.js` — the `HIT` event, `STATUS_STUN`, `STATUS_KNOCKUP`, `STATUS_MARK` events. Each currently emits `{ sourceId, ..., remainingHp, ... }`. Add `x: target.x, y: target.y`.
+- In `src/logic/roster/tai.js` — the `HEAL` event in `tai_atk` handler. Currently emits `{ amount, hp, source: 'tai_atk_lifesteal' }`. Add `x: fighter.x, y: fighter.y`.
+
+This is an **explicit allowed exception to Hard Rule 1** — payload field additions to existing events, no behavior change, no new imports. The `HIT` event already has `id` and `sourceId`, we're just adding position.
+
+**Option B (scoped, touches only `src/main.js`):**
+Before calling `vfxManager.consumeEvents(tickEvents, ...)` in the fixed-step loop, iterate `tickEvents` and inject `x, y` for events that have `id` but no `x`:
+
+```js
+for (const ev of tickEvents) {
+  if (ev.id && ev.x === undefined && ev.y === undefined) {
+    const f = world.getFighter(ev.id);
+    if (f) { ev.x = f.x; ev.y = f.y; }
+  }
+}
+```
+
+Add right before `vfxManager.consumeEvents(tickEvents, ...)`.
+
+**Recommendation: Option B.** Cleanest scoping — zero `src/logic/` changes, zero `VfxManager.js` changes. But Option A is also acceptable.
+
+**Verify:** After fix, hit particles + damage popups appear at the character's body position, not arena center. Test in browser by hitting P2 and watching where the number spawns.
+
+---
+
+### Issue 2 — iPad double-tap zooms in (cannot zoom back out)
+
+**Symptom:** Double-tapping on iPad Safari zooms the viewport. Pinch-zoom gesture affects the canvas.
+
+**Fix:**
+
+In `src/main.js`, near the top (after imports, before first event listener), add:
+
+```js
+// Prevent iOS Safari double-tap zoom + pinch gestures on the game surface
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+document.addEventListener('gesturechange', (e) => e.preventDefault());
+document.addEventListener('gestureend', (e) => e.preventDefault());
+document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+```
+
+In `index.html`, add to the existing CSS (near the top, inside `<style>`):
+
+```css
+html, body {
+  touch-action: manipulation;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+```
+
+**Verify:** On iPad (or DevTools device emulation), double-tap no longer zooms. Pinch with two fingers also does not zoom the page.
+
+---
+
+### Issue 3 — Button layout redesign (1 big ATK + 3 small S1/S2/S3)
+
+**Symptom:** Current 2×2 grid (all buttons equal size 56px) doesn't match mobile MOBA UX. User wants:
+- **1 big ATK button** (~80×80px) — the primary action
+- **3 smaller S1, S2, S3 buttons** (~48×48px) arranged around ATK
+
+**Fix in `src/ui/TouchControls.js`:**
+
+Replace the 2×2 button grid with a layout where ATK is the largest button at the cluster corner, with S1/S2/S3 in a small arc or 3-button row adjacent.
+
+Suggested arrangement (bottom-right anchor; mirrored for other anchors via CSS):
+```
+   [S1][S2][S3]           (48×48 each, arranged horizontally above)
+       [ATK]             (80×80, biggest, at the corner)
+```
+
+OR arc arrangement:
+```
+                [S2]
+        [S1]  [ATK]  [S3]
+```
+
+Pick whichever fits both portrait and landscape iPad without clipping or overlapping the mode selector. The joystick remains 110×110.
+
+Keep `rotated: true` behavior for P2 in dual_180 — when rotated, the button cluster rotates 180° so labels read right-side-up from P2's seat.
+
+Update CSS inline styles accordingly. Tests don't cover button sizes — only logic — so `t5_ui.test.js` needs no changes for this issue.
+
+**Verify:** On iPad emulation, ATK is visibly bigger than S1/S2/S3. Buttons don't clip off-screen. In dual_180, P2's buttons still read right-side-up from P2's seat.
+
+---
+
+### Issue 4 — Arena should be vertical in dual_180
+
+**Symptom:** User: *"the arena should be vertical in this case."* In dual_180 (tabletop 2P with P1 bottom seat, P2 top seat), the arena should render **portrait** (720 wide × 1280 tall visually) so each player sees the arena extending away from their seat, not left-to-right.
+
+**Fix — pick the layout that works:**
+
+The world arena is 1280 wide × 720 tall. In `dual_180` mode we rotate the world render 90° so:
+- World 1280×720 becomes visually **720 wide × 1280 tall** (portrait)
+- P1's spawn `(-240, 0)` in world coords → appears at screen **BOTTOM** (near P1's seat)
+- P2's spawn `(+240, 0)` in world coords → appears at screen **TOP** (near P2's seat)
+
+**Three changes required:**
+
+**4a. `ViewportSync` — logical dimensions for dual_180**
+
+`ViewportSync` currently uses `logicalW = 1280, logicalH = 720` fixed at construction. For dual_180, the visual frame is 720×1280. Two approaches:
+
+- **Option i:** Add `viewport.setLogicalSize(w, h)` method — call from `main.js` on mode change. When DUAL_180, set `(720, 1280)`; otherwise `(1280, 720)`. Resize handles letterbox math.
+- **Option ii:** Keep viewport at 1280×720, but apply a 90° rotation transform to the drawing context inside `Renderer.render` when mode is DUAL_180. The visual output ends up portrait because the whole rendered 1280×720 rectangle is rotated inside the letterbox frame.
+
+**Recommendation: Option ii** — less invasive; one place (`Renderer.render`) handles it; `ViewportSync` untouched. The ViewportSync letterbox math still positions a 1280×720 rectangle in the center. Inside it, we rotate 90°. Result: on a portrait screen, the rotated arena fills the tall orientation. On a landscape screen (if dual_180 is played on a phone in landscape), it fills the wide orientation — but user's intent was iPad portrait, so the important case is portrait.
+
+**4b. `Renderer.render` — rotate transform in dual_180**
+
+Find `render(world, options = {})` in `src/game/Renderer.js`. Currently it calls `viewport.beginWorldFrame(ctx)` and then `ctx.save(); ctx.rect(clip); ctx.translate(shake); ... draw ... ctx.restore();`.
+
+Add — right after `viewport.beginWorldFrame(ctx)` and before the main clip:
+
+```js
+if (options.arenaRotation === 90 || options.arenaRotation === -90) {
+  ctx.rotate((options.arenaRotation * Math.PI) / 180);
+}
+```
+
+`main.js` computes `arenaRotation` and passes in `options` on every render call:
+```js
+arenaRotation: currentMode === MODES.DUAL_180 ? -Math.PI / 2 : 0,  // try -90° first; if P1 is at top not bottom, flip to +90°
+```
+
+**Test visually:** after applying, check that in dual_180:
+- P1's character (world `-240, 0`) appears at screen BOTTOM (near the bottom edge of the viewport)
+- P2's character (world `+240, 0`) appears at screen TOP
+
+If flipped (P1 at top, P2 at bottom), change `-Math.PI / 2` → `+Math.PI / 2`. The sign is a canvas convention; verify visually.
+
+**4c. HP bar directions in dual_180**
+
+After 90° rotation, world directions map differently to screen directions:
+- World `'up'` (negative Y) — after 90° rotation — appears left or right on screen
+- World `'right'` (positive X) — after 90° rotation — appears up or down on screen
+
+The user's requirement: P1's HP bar should appear between P1 and P2 (above P1 on screen), and P2's HP bar should appear between P2 and P1 (below P2 on screen). After 90° rotation:
+- For P1 (screen bottom, needs bar ABOVE on screen) → world direction `'right'` or `'left'` depending on rotation sign
+- For P2 (screen top, needs bar BELOW on screen) → opposite world direction
+
+**Try first:** `computeHpBarDirections(DUAL_180)` returns `{ p1: 'right', p2: 'left' }`.
+**Verify visually.** If P1's bar appears on the screen LEFT or RIGHT (wrong), or on the wrong side of P1, try `{ p1: 'left', p2: 'right' }`. Pick whichever places:
+- P1's HP bar visually between P1 and the screen's TOP edge (toward P2)
+- P2's HP bar visually between P2 and the screen's BOTTOM edge (toward P1)
+
+**4d. Touch control positions in dual_180**
+
+The control layout already places P1 controls bottom-left, P2 controls top-right (with P2 rotated 180°). No change needed — those are screen-anchored, not world-anchored. After arena rotation, controls stay where they are, and characters appear where P1/P2 expect them.
+
+**Note on camera shake / clip rect:**
+
+The `ctx.rect(ARENA_MIN_X, ARENA_MIN_Y, ARENA_WIDTH, ARENA_HEIGHT)` clip inside `Renderer.render` is applied in world space. After 90° rotation, the clip rectangle rotates with the transform, which is correct — no change needed.
+
+**Verify:** dual_180 mode now shows a portrait-oriented arena. P1 bottom, P2 top. HP bars point toward the opponent's seat.
+
+---
+
+### Issue 5 — Remove DUAL_90 mode entirely
+
+**Symptom:** User: *"±90 mode is useless. Only need 180."* Drop the mode from the UI, logic, and tests.
+
+**Changes:**
+
+**5a. `src/ui/LayoutManager.js`:**
+
+- Remove `DUAL_90: 'dual_90'` from `MODES` object. `MODES` becomes:
+  ```js
+  export const MODES = Object.freeze({
+    BOT_1V1: 'bot_1v1',
+    DUAL_180: 'dual_180',
+  });
+  ```
+- Update `VALID_MODES`:
+  ```js
+  export const VALID_MODES = Object.freeze([MODES.BOT_1V1, MODES.DUAL_180]);
+  ```
+- `isDualMode(mode)` — remove DUAL_90 check:
+  ```js
+  export function isDualMode(mode) {
+    return mode === MODES.DUAL_180;
+  }
+  ```
+- `computeHpBarDirections(mode)` — remove DUAL_90 branch. Note: dual_180's direction depends on the arena rotation from Issue 4. Update per Issue 4c.
+- `computeControlLayout(mode)` — remove DUAL_90 branch.
+
+**5b. `src/ui/ModeSelector.js`:**
+
+Remove the `±90°` button. The `labels` object only has bot_1v1 and dual_180.
+
+**5c. `src/main.js`:**
+
+Any `MODES.DUAL_90` reference → removed. Search for `DUAL_90` in `main.js` and clean.
+
+**5d. `tests/t5_ui.test.js`:**
+
+- `test('LayoutManager: VALID_MODES contains all 3')` → `test('LayoutManager: VALID_MODES contains bot_1v1 and dual_180')`, assertions expect 2 modes
+- `test('LayoutManager: computeHpBarDirections for DUAL_90')` → **DELETE** this test
+- `test('LayoutManager: computeHpBarDirections for DUAL_180')` → update expected value if Issue 4c changes it (was `{ p1: 'up', p2: 'down' }`, may become `{ p1: 'right', p2: 'left' }`)
+- `test('LayoutManager: computeControlLayout p2 present for dual modes')` → only test DUAL_180 (remove DUAL_90 iteration)
+- `test('LayoutManager: isDualMode')` → remove DUAL_90 assertion
+
+**Test count impact:** removing 1 test (DUAL_90 HP bar) = 15 → 14 T5 tests. Total 70 → 69. If Issue 4 adds a new testable pure function (e.g. `computeArenaRotation(mode)`), add 1 test → 70 stays. Otherwise expect **69 tests**.
+
+---
+
+## DELIVERABLES
+
+Modified files (all in T5 scope):
+
+| File | Changes |
+|---|---|
+| `src/ui/InputState.js` | No change |
+| `src/ui/LayoutManager.js` | Issue 5 — remove DUAL_90; Issue 4c — update DUAL_180 HP bar directions; possibly add `computeArenaRotation(mode)` pure helper |
+| `src/ui/TouchControls.js` | Issue 3 — button layout redesign (big ATK + 3 small S1/S2/S3) |
+| `src/ui/ModeSelector.js` | Issue 5 — remove ±90 button |
+| `src/game/Renderer.js` | Issue 4b — arena rotation transform |
+| `src/main.js` | Issue 1 — event x/y injection (if Option B); Issue 2 — gesture prevention; Issue 4 — pass `arenaRotation` option, update mode selection logic; Issue 5 — remove DUAL_90 references |
+| `src/logic/DamagePipeline.js` | Only if Issue 1 Option A chosen — add x, y to HIT / STATUS_* events |
+| `src/logic/roster/tai.js` | Only if Issue 1 Option A chosen — add x, y to HEAL event |
+| `index.html` | Issue 2 — CSS gesture prevention |
+| `tests/t5_ui.test.js` | Issue 5 — remove DUAL_90 tests, update DUAL_180 HP bar direction expected value |
+
+## ACCEPTANCE CRITERIA
+
+- **AC1:** All 5 issues fixed
+- **AC2:** `npm test` passes — expect **69/69** (55 T1–T4.6 + 14 T5, after removing DUAL_90 tests), exit 0. If you add a new test for arena rotation helper → 70/70
+- **AC3:** `git diff src/logic/` is empty — **unless** you picked Option A for Issue 1 (then only `DamagePipeline.js` and `tai.js` may show diff; show them clearly)
+- **AC4:** `git diff src/game/heroes/` is empty
+- **AC5:** `git diff src/game/VfxManager.js src/game/BackgroundManager.js src/game/ViewportSync.js src/game/AnimationController.js` is empty
+- **AC6:** `src/ui/**` import boundary preserved (test 15 must still pass)
+- **AC7:** All 55 T1–T4.6 tests pass unchanged
+- **AC8:** Hit particles + damage popups render at character body position (not arena center) — verify in browser
+- **AC9:** iPad double-tap no longer zooms — verify in DevTools emulation or iPad
+- **AC10:** ATK button is visually bigger than S1/S2/S3; layout fits portrait + landscape
+- **AC11:** dual_180 renders portrait arena — P1 at screen bottom, P2 at screen top; HP bars between each character and the opponent's side
+- **AC12:** No ±90 mode anywhere — mode selector shows only "Bot 1v1" and "2P 180°"; no DUAL_90 in any file
+
+## OUT OF SCOPE
+
+- Do NOT touch `src/logic/**` except Option A files (DamagePipeline.js + tai.js) if that option is chosen
+- Do NOT modify `src/game/VfxManager.js` (even for Issue 1 — use main.js injection or logic-layer payload fix)
+- Do NOT modify `src/game/heroes/**`, `ViewportSync.js`, `AnimationController.js`, `BackgroundManager.js`
+- Do NOT modify any test file other than `tests/t5_ui.test.js`
+- Do NOT add audio / netcode / new heroes
+- Do NOT refactor unrelated code
+
+## QUICK REFERENCE — Pitfalls
+
+1. **Issue 1 — pick ONE option, state which in your reply.** Do NOT mix Option A and Option B. Do NOT modify VfxManager.
+2. **Issue 4 — arena rotation sign.** After `ctx.rotate(-Math.PI/2)`, P1 (`-240, 0`) may appear at top OR bottom depending on canvas convention. Verify visually, flip the sign if needed. Same for HP bar direction — start with `{ p1: 'right', p2: 'left' }` for dual_180 and flip if wrong.
+3. **Issue 4 — ViewportSync is NOT modified.** Only `Renderer.render` gets the rotation transform. Letterbox math handles the frame size; the rotated world draws inside it.
+4. **Issue 5 — remove DUAL_90 cleanly.** Search entire codebase for `DUAL_90` — must be zero hits after fix. Same for `'dual_90'` string.
+5. **Issue 5 — test count math.** Was 15 T5 tests → 14 after removing DUAL_90 HP bar test (plus maybe +1 if you add arena rotation test = 15, total 70). Verify `npm test` shows the exact expected count.
+6. **Issue 3 — button redesign must not break `rotated: true`.** P2's button cluster in dual_180 still rotates 180° so labels read right-side-up from P2's seat. Big ATK stays big and at the corner position after rotation.
+7. **Issue 2 — gesture prevention.** Add to both `main.js` (JS listeners) AND `index.html` (CSS `touch-action`). Both are needed for full iPad Safari fix.
+8. **Issue 1 — after fix, re-verify in browser.** Hit particles and damage numbers should appear at the character's body position, not arena center. This is a visual check that tests can't confirm.
+
+## EVIDENCE PACKAGE
+
+Return the same `EVIDENCE/T5/` structure — overwrite or add:
+
+```
+EVIDENCE/T5/
+  manifest.json               updated (add src/logic files if Option A chosen)
+  REPORT.md                   updated with FIX section (5 issues resolved)
+  tests/output.txt            new npm test output (~69/69 or 70/70)
+  audits/forbidden_tokens.txt regenerated
+  audits/loc.txt              regenerated
+  audits/git_diff_logic.txt   regenerated (empty or only Option A files)
+  audits/git_diff_heroes.txt  regenerated (empty)
+  deviations.md               append FIX round deviations
+```
+
+## WHEN DONE
+
+1. Reply with a summary of each fix (which option was chosen for Issue 1, what arena rotation sign works, what HP bar direction works).
+2. Reply with full `npm test` output (expected 69/69 or 70/70 pass, exit 0).
+3. Reply with updated manual browser verification steps (confirm each issue is fixed).
+4. Reply with updated file list + hashes if manifest changed.
+5. STOP. Do not start T6.
