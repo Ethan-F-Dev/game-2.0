@@ -1,0 +1,41 @@
+{
+  "ticket": "T4",
+  "date_utc": "2026-12-22T04:39:05.293Z",
+  "deleted_files": [
+    "src/game/StubHeroRenderer.js"
+  ],
+  "files": [
+    {
+      "path": "src/game/heroes/abyss_claw.js",
+      "sha256": "fbcc49223c7edd9c5defd462e9d86f2d5ccb87b6675820e1c196f79f9de5e69c",
+      "loc": 180
+    },
+    {
+      "path": "src/game/heroes/tai.js",
+      "sha256": "155f703caec825826405932f988d4a04b589446352384aa06547b09f7b935805",
+      "loc": 312
+    },
+    {
+      "path": "src/game/heroes/index.js",
+      "sha256": "25312a77a7cd1eb74b434f184e8abda2481d57d840bd2a27dea67fd693e2dac9",
+      "loc": 21
+    },
+    {
+      "path": "src/game/Renderer.js",
+      "sha256": "94957ebe12cb945176b9dc8f9f659dc4c3c22e791643f8bca108b8ae5d5043fb",
+      "loc": 314
+    },
+    {
+      "path": "tests/t4_heroes.test.js",
+      "sha256": "323fee8d54b502b3f1f56a1b362d784e323ceaaabc80816bfbdebc1da8a594a9",
+      "loc": 100
+    }
+  ],
+  "commands_run": [
+    "rm src/game/StubHeroRenderer.js",
+    "npm test (35/35 pass, exit 0)",
+    "grep forbidden tokens (src/logic/** + src/game/heroes/**)",
+    "find src/logic -name *.js | xargs wc -l",
+    "git diff src/logic/ (empty — logic untouched)"
+  ]
+}

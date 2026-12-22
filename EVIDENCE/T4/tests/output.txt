@@ -1,0 +1,47 @@
+
+> campus-moba-v16@16.0.0 test
+> node --test tests/*.test.js
+
+[32m✔ abyss_claw basic ATK deals 240 dmg at tick +4 with 20-tick cooldown and alternating hands [90m(4.005565ms)[39m[39m
+[32m✔ abyss_claw S1 dashes 215px over 10 ticks, resets ATK cd, and empowers ATK for 390 + 120t mark [90m(0.94845ms)[39m[39m
+[32m✔ abyss_claw S2 leaps with 0.75 zHeight and hits 165/165/220 at ticks 11/18/25 [90m(1.442512ms)[39m[39m
+[32m✔ abyss_claw S3 matches Decision D1: 280/310/460 at ticks 14/26/39, stun 27t & knockup 0.72 on hit 3 [90m(0.730964ms)[39m[39m
+[32m✔ all roster heroes declare complete ai metadata for atk, s1, s2, s3 [90m(1.045931ms)[39m[39m
+[32m✔ Hard Rules 1, 7, 10: BotController has no heroId branching, no banned APIs, and all T2 logic files <= 250 lines [90m(0.926649ms)[39m[39m
+[32m✔ BotController pilots an arbitrary synthetic hero purely from declarative ai metadata [90m(1.374128ms)[39m[39m
+[32m✔ BotController evades enemy zones and incoming projectiles [90m(0.547552ms)[39m[39m
+[32m✔ default Mode1v1 bot-vs-bot duel finishes decisively and deterministically [90m(22.672489ms)[39m[39m
+[32m✔ 3-minute (10,800-tick) headless bot-vs-bot match is bit-for-bit deterministic and exercises all skills [90m(235.034669ms)[39m[39m
+[32m✔ two Worlds with identical seed and inputs produce bit-identical state and eventKeys [90m(16.97237ms)[39m[39m
+[32m✔ saveState/loadState rollback resimulation matches uninterrupted timeline exactly [90m(5.800785ms)[39m[39m
+[32m✔ saveState and loadState execute well under the 0.2 ms rollback budget [90m(6.551947ms)[39m[39m
+[32m✔ Geometry2D sector coreBypassDist=48 forgives point-blank hits even facing away [90m(1.995284ms)[39m[39m
+[32m✔ hitTestGroundProjectile evades when target.zHeight > 0.4 [90m(0.249856ms)[39m[39m
+[32m✔ abyss_claw S2 leap clears Tai S2 ground projectile while grounded fighter gets hit [90m(3.291773ms)[39m[39m
+[32m✔ zHeight decays at 0.0317 per tick after knockup when not dashing [90m(0.264714ms)[39m[39m
+[32m✔ 5-stage DamagePipeline applies mitigation then shield absorption before HP and triggers KO cleanly [90m(5.438799ms)[39m[39m
+[32m✔ Mode1v1 ends on KO and transitions to OVERTIME at tick 5400 [90m(1.944468ms)[39m[39m
+[32m✔ Mode2v2 wins only when entire enemy team is eliminated [90m(0.934644ms)[39m[39m
+[32m✔ Arena clamps fighters strictly inside 1280x720 centered at (0, 0) [90m(0.989836ms)[39m[39m
+[32m✔ Hard Rules static audit: <=250 lines/file, zero forbidden APIs, deterministic eventKeys [90m(4.60867ms)[39m[39m
+[32m✔ Hard Rules 2 & 3: src/game/** imports only Constants.js from logic and never uses Date.now/performance.now [90m(1.998218ms)[39m[39m
+[32m✔ ViewportSync maps screen center and corners to [-640,640] x [-360,360] across aspect ratios [90m(0.490916ms)[39m[39m
+[32m✔ AnimationController derives deterministic phaseT strictly from simTimeMs [90m(0.370402ms)[39m[39m
+[32m✔ VfxManager deduplicates world.events[] via processedKeys and advances via simTimeMs [90m(2.359002ms)[39m[39m
+[32m✔ hero renderers and dispatcher are functions [90m(1.494049ms)[39m[39m
+[32m✔ hero renderers draw across all animStates [90m(4.887661ms)[39m[39m
+[32m✔ renderHero dispatches heroId and falls back for unknown [90m(0.441514ms)[39m[39m
+[32m✔ src/game/heroes/** respects import boundary and timing rules [90m(3.946976ms)[39m[39m
+[32m✔ tai passive heals 32 HP at tick 72 and every 96 ticks thereafter [90m(9.976878ms)[39m[39m
+[32m✔ tai ATK uses D1 25-tick cooldown and deals 225 damage after 5-tick windup [90m(3.269562ms)[39m[39m
+[32m✔ tai S1 spawns magma_abyss zone after 7t windup that pulls enemy inward and ticks 68 DoT [90m(1.585508ms)[39m[39m
+[32m✔ tai S2 moving fires projectile only; S2 stationary spawns stationary_flame_field on hit [90m(2.641159ms)[39m[39m
+[32m✔ tai S3 grants 30% damage mitigation (0.7x) for 360 ticks and orbiting dragon deals 145 with 29t lockout [90m(6.025574ms)[39m[39m
+[34mℹ tests 35[39m
+[34mℹ suites 0[39m
+[34mℹ pass 35[39m
+[34mℹ fail 0[39m
+[34mℹ cancelled 0[39m
+[34mℹ skipped 0[39m
+[34mℹ todo 0[39m
+[34mℹ duration_ms 1197.442953[39m

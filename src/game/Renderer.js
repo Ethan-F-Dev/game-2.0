@@ -5,10 +5,11 @@ import {
   ARENA_MIN_X,
   ARENA_MIN_Y,
   ARENA_WIDTH,
+  STATUS_KO_TICKS,
   TICK_RATE_HZ,
 } from '../logic/Constants.js';
 import { AnimationController, getSimTimeMs } from './AnimationController.js';
-import { renderStubHero } from './StubHeroRenderer.js';
+import { renderHero, drawFireDragonHead } from './heroes/index.js';
 
 export class Renderer {
   constructor({
@@ -58,7 +59,7 @@ export class Renderer {
     // 4. Dash afterimages (event-driven from VfxManager)
     this.vfxManager.renderAfterimages(ctx);
 
-    // 5. Fighters (state-driven from world.fighters[] via StubHeroRenderer)
+    // 5. Fighters (state-driven from world.fighters[] via heroes/index.js)
     this._renderFighters(ctx, world, simTimeMs, options);
 
     // 6. Projectiles (state-driven from world.projectiles[])
@@ -132,11 +133,56 @@ export class Renderer {
 
   _renderFighters(ctx, world, simTimeMs, options) {
     const fighters = world.fighters || [];
+    const simSec = simTimeMs / 1000;
+
     for (let i = 0; i < fighters.length; i++) {
       const f = fighters[i];
+      const status = f.status || {};
+      const anim = f.anim || {};
+      const bag = f.customBag || {};
+      const koTicks = status.koTicks || 0;
       const pose = this.animationController.getPose(f, simTimeMs);
-      renderStubHero(ctx, f, pose, simTimeMs);
+      if ((f.isDead || f.hp <= 0) && koTicks <= 0) continue;
 
+      const animState = anim.state || pose.state || 'idle';
+
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      if (koTicks > 0) {
+        ctx.globalAlpha = Math.max(0, Math.min(1, koTicks / STATUS_KO_TICKS));
+      }
+
+      // Squash/stretch wraps hero art (matches legacy)
+      if (status.squashTicks > 0) {
+        ctx.scale(1.16, 0.86);
+      }
+
+      // Hero art
+      ctx.save();
+      ctx.translate(-48, -48);
+      renderHero(ctx, 96, animState, pose.phaseT, {
+        heroId: f.heroId,
+        team: f.team,
+        facingAngle: f.facingAngle ?? 0,
+        zHeight: f.zHeight ?? 0,
+        hand: anim.hand || pose.hand || 'right',
+        ultStage: anim.ultStage || 'right',
+        clawsGlowing: f.heroId === 'abyss_claw'
+          ? Boolean(bag.hasEmpoweredAtk || animState === 's1' || animState === 's3')
+          : false,
+        giantClawScale: f.heroId === 'abyss_claw' ? (bag.giantClawScale ?? 1.0) : 1.0,
+        ultActive: f.heroId === 'tai' ? (bag.ultActiveTicks > 0) : false,
+        ultDragonAngle: f.heroId === 'tai' ? (bag.ultDragonAngle ?? 0) : 0,
+        simTimeSec: simSec,
+      });
+      ctx.restore();
+
+      ctx.restore();
+
+      // Universal overlays (drawn after hero body)
+      this._renderFighterOverlays(ctx, f, simTimeMs);
+
+      // Hitbox debug (T3 preserved)
       if (options.showHitbox && !f.isDead && f.hp > 0) {
         const angle = f.facingAngle ?? f.angle ?? 0;
         ctx.save();
@@ -161,45 +207,107 @@ export class Renderer {
     }
   }
 
+  _renderFighterOverlays(ctx, f, simTimeMs) {
+    const status = f.status || {};
+
+    // Hit flash — additive white circle
+    if (status.hitFlashTicks > 0) {
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.beginPath();
+      ctx.arc(0, 0, f.radius || 26, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Fluorescent mark (abyss_claw emp ATK)
+    if (status.fluorescentMarkTicks > 0) {
+      ctx.save();
+      ctx.translate(f.x, f.y);
+      ctx.rotate(status.fluorescentMarkAngle || 0);
+      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalAlpha = Math.min(1, status.fluorescentMarkTicks / 60);
+      ctx.strokeStyle = '#f0abfc';
+      ctx.shadowColor = '#d946ef';
+      ctx.shadowBlur = 12;
+      ctx.lineWidth = 3;
+      for (let i = -1; i <= 1; i++) {
+        ctx.beginPath();
+        ctx.moveTo(-16, i * 7 - 4);
+        ctx.lineTo(16, i * 7 + 4);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Stun stars (orbit driven by simTimeMs)
+    if (status.stunTicks > 0) {
+      const simSec = simTimeMs / 1000;
+      for (let i = 0; i < 3; i++) {
+        const a = simSec * 6 + (i * Math.PI * 2) / 3;
+        ctx.save();
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(
+          f.x + Math.cos(a) * 24,
+          f.y + Math.sin(a) * 14 - 24,
+          4,
+          0,
+          Math.PI * 2
+        );
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // HP bar (T4 always 'up'; T5 will wire options.hpBarDirections)
+    this._drawHpBar(ctx, f, 'up');
+  }
+
+  _drawHpBar(ctx, fighter, direction = 'up') {
+    const hpRatio = fighter.maxHp > 0
+      ? Math.max(0, Math.min(1, fighter.hp / fighter.maxHp))
+      : 0;
+    const teamColor = fighter.team === 'crimson' ? '#fb7185' : '#22d3ee';
+
+    const barW = 52, barH = 6;
+    const offsets = {
+      up:    { x: 0, y: -44 },
+      down:  { x: 0, y: 32 },
+      left:  { x: -40, y: 0 },
+      right: { x: 40, y: 0 },
+    };
+    const off = offsets[direction] || offsets.up;
+
+    ctx.save();
+    ctx.translate(fighter.x + off.x, fighter.y + off.y);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+    ctx.fillRect(-barW / 2, -barH / 2, barW, barH);
+    ctx.fillStyle = teamColor;
+    ctx.fillRect(-barW / 2 + 1, -barH / 2 + 1, (barW - 2) * hpRatio, barH - 2);
+    ctx.restore();
+  }
+
   _renderProjectiles(ctx, world, simSec) {
     const projectiles = world.projectiles || [];
     for (let i = 0; i < projectiles.length; i++) {
       const pr = projectiles[i];
       const angle = pr.angle ?? Math.atan2(pr.vy || 0, pr.vx || 1);
-      const radius = pr.radius || 20;
-
       ctx.save();
       ctx.translate(pr.x, pr.y);
       ctx.rotate(angle);
       ctx.globalCompositeOperation = 'lighter';
 
       if (pr.type === 'fire_dragon_head') {
-        // Stylized flame-head projectile silhouette
-        for (let seg = 1; seg <= 3; seg++) {
-          const wave = Math.sin(simSec * 16 + seg) * 4;
-          ctx.fillStyle = seg % 2 === 0 ? '#ea580c' : '#f97316';
-          ctx.beginPath();
-          ctx.ellipse(-seg * 14, wave, radius * 0.55, radius * 0.42, 0, 0, Math.PI * 2);
-          ctx.fill();
-        }
-        ctx.fillStyle = '#f97316';
-        ctx.strokeStyle = '#fef08a';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(radius * 1.1, 0);
-        ctx.lineTo(-radius * 0.6, -radius * 0.72);
-        ctx.lineTo(-radius * 0.3, 0);
-        ctx.lineTo(-radius * 0.6, radius * 0.72);
-        ctx.closePath();
-        ctx.fill();
-        ctx.stroke();
+        drawFireDragonHead(ctx, 1.15, simSec);
       } else {
         ctx.fillStyle = '#fb923c';
         ctx.beginPath();
-        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.arc(0, 0, pr.radius || 20, 0, Math.PI * 2);
         ctx.fill();
       }
-
       ctx.restore();
     }
   }
