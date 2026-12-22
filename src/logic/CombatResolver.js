@@ -95,6 +95,8 @@ export function tickZones(world) {
         resolveDamage(world, owner, target, z.tickDamage, {
           skill: z.type,
           shake: 0,
+          damageType: z.damageType ?? 'physical',
+          attackType: z.attackType ?? 'melee',
         });
       }
     }
@@ -130,6 +132,8 @@ export function tickProjectiles(world) {
         resolveDamage(world, owner, target, pr.damage, {
           skill: pr.type,
           shake: 7,
+          damageType: pr.damageType ?? 'physical',
+          attackType: pr.attackType ?? 'melee',
         });
         expiredOrHit = true;
         hitTargetId = target.id;
@@ -168,6 +172,8 @@ export function tickProjectiles(world) {
           tickDamage: sZone.tickDamage,
           pullSpeedPerTick: sZone.pullSpeedPerTick,
           pullStopDist: 0,
+          damageType: sZone.damageType,
+          attackType: sZone.attackType,
         });
       }
     }

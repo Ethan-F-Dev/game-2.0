@@ -16,6 +16,8 @@ export const taiHero = {
     radius: S.radius,
     idleAnimTicks: S.idleAnimTicks,
     moveAnimTicks: S.moveAnimTicks,
+    physicalDef: S.physicalDef,
+    specialDef: S.specialDef,
   },
 
   skills: Object.freeze({
@@ -62,7 +64,6 @@ export const taiHero = {
   createCustomBag() {
     return {
       atkHand: 'right',
-      passiveHealTicks: S.passive.initTicks,
       ultActiveTicks: 0,
       ultDragonAngle: 0,
       ultDragonHitCdByTarget: {},
@@ -143,21 +144,6 @@ export const taiHero = {
   onTick(world, fighter) {
     if (fighter.isDead || fighter.hp <= 0) return;
 
-    // Passive spark heal
-    fighter.customBag.passiveHealTicks -= 1;
-    if (fighter.customBag.passiveHealTicks <= 0) {
-      fighter.customBag.passiveHealTicks = S.passive.intervalTicks;
-      if (fighter.hp < fighter.maxHp) {
-        const heal = Math.min(S.passive.healAmount, fighter.maxHp - fighter.hp);
-        fighter.hp += heal;
-        world.emitEvent('HEAL', fighter.id, {
-          amount: heal,
-          hp: fighter.hp,
-          source: 'tai_passive',
-        });
-      }
-    }
-
     // S3 orbiting fire dragon
     if (fighter.customBag.ultActiveTicks > 0) {
       fighter.customBag.ultActiveTicks -= 1;
@@ -183,6 +169,8 @@ export const taiHero = {
           resolveDamage(world, fighter, enemy, S.s3.dragonTickDamage, {
             skill: 's3_dragon',
             shake: 3,
+            damageType: S.s3.damageType,
+            attackType: S.s3.attackType,
           });
         }
       }
@@ -202,9 +190,17 @@ export const taiHero = {
       world.emitEvent('VFX_FLAME_PUNCH', fighter.id, {
         x: fx, y: fy, facingAngle: fighter.facingAngle, hand: action.hand,
       });
-      applySectorToEnemies(world, fighter, S.atk.sectorRange, degToRad(S.atk.sectorArcDeg), S.atk.damage, {
+      const hits = applySectorToEnemies(world, fighter, S.atk.sectorRange, degToRad(S.atk.sectorArcDeg), S.atk.damage, {
         skill: 'atk', shake: 3,
+        damageType: S.atk.damageType,
+        attackType: S.atk.attackType,
       });
+      // Hit-gated passive heal (T4.6 §4.2 fix — heal only on ATK landing)
+      if (hits > 0 && fighter.hp < fighter.maxHp) {
+        const heal = Math.min(S.passive.healAmount, fighter.maxHp - fighter.hp);
+        fighter.hp += heal;
+        world.emitEvent('HEAL', fighter.id, { amount: heal, hp: fighter.hp, source: 'tai_atk_lifesteal' });
+      }
     } else if (action.kind === 'tai_s1_zone') {
       const zSpec = S.s1.zone;
       world.spawnZone({
@@ -220,6 +216,8 @@ export const taiHero = {
         tickDamage: zSpec.tickDamage,
         pullSpeedPerTick: zSpec.pullSpeedPerTick,
         pullStopDist: zSpec.pullStopDist,
+        damageType: zSpec.damageType,
+        attackType: zSpec.attackType,
       });
     } else if (action.kind === 'tai_s2_projectile') {
       const pSpec = S.s2.projectile;
@@ -236,6 +234,8 @@ export const taiHero = {
         radius: pSpec.radius,
         damage: pSpec.damage,
         lifeTicks: pSpec.lifeTicks,
+        damageType: pSpec.damageType,
+        attackType: pSpec.attackType,
       });
     }
   },

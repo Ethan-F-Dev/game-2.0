@@ -12,29 +12,52 @@ function makeTaiDuel(distance = 90) {
   });
 }
 
-test('tai passive heals 32 HP at tick 72 and every 96 ticks thereafter', () => {
-  const world = makeTaiDuel(400);
+test('tai ATK heals 32 HP on hit landing (hit-gated passive)', () => {
+  const world = makeTaiDuel(90);
   const p1 = world.getFighter('p1');
   p1.hp = 2000;
 
-  const healTicks = [];
-  for (let t = 1; t <= 270; t++) {
-    const events = world.step({});
-    for (const ev of events) {
-      if (ev.type === 'HEAL' && ev.id === 'p1') healTicks.push(ev.tick);
+  const healEvents = [];
+  world.step({ p1: { aimAngle: 0, cast: 'atk' } }); // tick 1
+  for (let t = 2; t <= 6; t++) {
+    for (const ev of world.step({})) {
+      if (ev.type === 'HEAL' && ev.id === 'p1') healEvents.push(ev);
     }
   }
 
-  assert.deepEqual(healTicks, [72, 168, 264]);
-  assert.equal(p1.hp, 2000 + 32 * 3);
+  assert.equal(healEvents.length, 1);
+  assert.equal(healEvents[0].source, 'tai_atk_lifesteal');
+  assert.equal(p1.hp, 2000 + 32);
 });
 
-test('tai ATK uses D1 25-tick cooldown and deals 225 damage after 5-tick windup', () => {
+test('tai ATK does not heal when it misses', () => {
+  const world = makeTaiDuel(500);
+  const p1 = world.getFighter('p1');
+  p1.hp = 2000;
+
+  world.step({ p1: { aimAngle: 0, cast: 'atk' } });
+  for (let t = 2; t <= 6; t++) world.step({});
+
+  assert.equal(p1.hp, 2000, 'no heal — ATK missed');
+});
+
+test('tai no longer passive heals when idle', () => {
+  const world = makeTaiDuel(500);
+  const p1 = world.getFighter('p1');
+  p1.hp = 2000;
+
+  for (let t = 0; t < 300; t++) world.step({});
+
+  assert.equal(p1.hp, 2000, 'no passive heal over time — moved to hit-gated');
+  assert.equal(p1.customBag.passiveHealTicks, undefined);
+});
+
+test('tai ATK uses 36-tick cooldown and deals 225 damage after 5-tick windup', () => {
   const world = makeTaiDuel(90);
   world.step({ p1: { aimAngle: 0, cast: 'atk' } }); // tick 1
   const p1 = world.getFighter('p1');
   const p2 = world.getFighter('p2');
-  assert.equal(p1.cooldowns.atk, 25);
+  assert.equal(p1.cooldowns.atk, 36);
 
   for (let t = 2; t <= 5; t++) world.step({});
   assert.equal(p2.hp, 2400);

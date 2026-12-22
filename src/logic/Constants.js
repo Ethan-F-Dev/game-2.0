@@ -35,8 +35,10 @@ export const ABYSS_CLAW_SPEC = Object.freeze({
   radius: 26,
   idleAnimTicks: 38,
   moveAnimTicks: 38,
+  physicalDef: 0, // placeholder — assigned later when 3rd hero gives balance data
+  specialDef: 0,
   atk: Object.freeze({
-    cooldownTicks: 20,
+    cooldownTicks: 32,
     damage: 240,
     windupTicks: 4,
     activeTicks: 1,
@@ -44,6 +46,8 @@ export const ABYSS_CLAW_SPEC = Object.freeze({
     animTicks: 17,
     sectorRange: 135,
     sectorArcDeg: 122,
+    damageType: 'physical',
+    attackType: 'melee',
   }),
   empAtk: Object.freeze({
     damage: 390,
@@ -54,6 +58,8 @@ export const ABYSS_CLAW_SPEC = Object.freeze({
     sectorRange: 155,
     sectorArcDeg: 140,
     fluorescentMarkTicks: 120,
+    damageType: 'physical',
+    attackType: 'melee',
   }),
   s1: Object.freeze({
     cooldownTicks: 216,
@@ -75,6 +81,8 @@ export const ABYSS_CLAW_SPEC = Object.freeze({
     animTicks: 33,
     sectorRange: 140,
     sectorArcDeg: 130,
+    damageType: 'physical',
+    attackType: 'melee',
     hits: Object.freeze([
       Object.freeze({ tick: 11, hand: 'right', damage: 165 }),
       Object.freeze({ tick: 18, hand: 'left', damage: 165 }),
@@ -96,6 +104,8 @@ export const ABYSS_CLAW_SPEC = Object.freeze({
     stunTicksHit3: 27,
     knockupZHit3: 0.72,
     giantClawScale: 1.85,
+    damageType: 'special',
+    attackType: 'melee',
     hits: Object.freeze([
       Object.freeze({ tick: 14, style: 'right', damage: 280, stunTicks: 0, knockupZ: 0, hitstopTicks: 2 }),
       Object.freeze({ tick: 26, style: 'left', damage: 310, stunTicks: 0, knockupZ: 0, hitstopTicks: 2 }),
@@ -110,13 +120,13 @@ export const TAI_SPEC = Object.freeze({
   radius: 26,
   idleAnimTicks: 38,
   moveAnimTicks: 38,
+  physicalDef: 0, // placeholder — assigned later when 3rd hero gives balance data
+  specialDef: 0,
   passive: Object.freeze({
     healAmount: 32,
-    intervalTicks: 96,
-    initTicks: 72,
   }),
   atk: Object.freeze({
-    cooldownTicks: 25,
+    cooldownTicks: 36,
     damage: 225,
     windupTicks: 5,
     activeTicks: 1,
@@ -124,6 +134,8 @@ export const TAI_SPEC = Object.freeze({
     animTicks: 18,
     sectorRange: 128,
     sectorArcDeg: 122,
+    damageType: 'physical',
+    attackType: 'melee',
   }),
   s1: Object.freeze({
     cooldownTicks: 252,
@@ -140,6 +152,8 @@ export const TAI_SPEC = Object.freeze({
       tickDamage: 68,
       pullSpeedPerTick: 185 / 60,
       pullStopDist: 14,
+      damageType: 'special',
+      attackType: 'melee',
     }),
   }),
   s2: Object.freeze({
@@ -154,6 +168,8 @@ export const TAI_SPEC = Object.freeze({
       radius: 26,
       lifeTicks: 51,
       damage: 330,
+      damageType: 'special',
+      attackType: 'ranged',
     }),
     stationaryZone: Object.freeze({
       radius: 118,
@@ -162,6 +178,8 @@ export const TAI_SPEC = Object.freeze({
       initTickTicks: 9,
       tickDamage: 72,
       pullSpeedPerTick: 0,
+      damageType: 'special',
+      attackType: 'melee',
     }),
   }),
   s3: Object.freeze({
@@ -176,5 +194,7 @@ export const TAI_SPEC = Object.freeze({
     dragonHitRadius: 26,
     dragonHitCdTicks: 29,
     dragonTickDamage: 145,
+    damageType: 'special',
+    attackType: 'melee',
   }),
 });

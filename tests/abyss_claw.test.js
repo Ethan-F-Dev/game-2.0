@@ -12,12 +12,12 @@ function makeAbyssDuel(distance = 90) {
   });
 }
 
-test('abyss_claw basic ATK deals 240 dmg at tick +4 with 20-tick cooldown and alternating hands', () => {
+test('abyss_claw basic ATK deals 240 dmg at tick +4 with 32-tick cooldown and alternating hands', () => {
   const world = makeAbyssDuel(90);
   world.step({ p1: { aimAngle: 0, cast: 'atk' } }); // tick 1
   const p1 = world.getFighter('p1');
   const p2 = world.getFighter('p2');
-  assert.equal(p1.cooldowns.atk, 20);
+  assert.equal(p1.cooldowns.atk, 32);
   assert.equal(p1.customBag.atkHand, 'left');
 
   for (let t = 2; t <= 4; t++) world.step({});
@@ -26,16 +26,16 @@ test('abyss_claw basic ATK deals 240 dmg at tick +4 with 20-tick cooldown and al
   world.step({}); // tick 5 (1 + 4)
   assert.equal(p2.hp, 2400 - 240);
 
-  for (let t = 6; t <= 20; t++) world.step({});
+  for (let t = 6; t <= 32; t++) world.step({});
   assert.equal(p1.cooldowns.atk, 1);
-  world.step({ p1: { aimAngle: 0, cast: 'atk' } }); // tick 21: cd drops to 0, re-casts
-  assert.equal(p1.cooldowns.atk, 20);
+  world.step({ p1: { aimAngle: 0, cast: 'atk' } }); // tick 33: cd drops to 0, re-casts
+  assert.equal(p1.cooldowns.atk, 32);
   assert.equal(p1.customBag.atkHand, 'right');
 });
 
 test('abyss_claw S1 dashes 215px over 10 ticks, resets ATK cd, and empowers ATK for 390 + 120t mark', () => {
   const world = makeAbyssDuel(300);
-  world.step({ p1: { aimAngle: 0, cast: 'atk' } }); // tick 1 -> atk cd = 20
+  world.step({ p1: { aimAngle: 0, cast: 'atk' } }); // tick 1 -> atk cd = 32
   world.step({ p1: { aimAngle: 0, cast: 's1' } });  // tick 2 -> resets atk cd, grants claw_glow 270t
 
   const p1 = world.getFighter('p1');

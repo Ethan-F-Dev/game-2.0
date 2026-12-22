@@ -23,13 +23,16 @@ export function clampArenaPos(x, y, margin) {
 }
 
 export function applySectorToEnemies(world, attacker, range, arcRad, damage, opts) {
+  let hitCount = 0;
   for (let i = 0; i < world.fighters.length; i++) {
     const enemy = world.fighters[i];
     if (enemy.team === attacker.team) continue;
     if (hitTestSector(attacker, enemy, range, arcRad, CORE_BYPASS_DIST)) {
       resolveDamage(world, attacker, enemy, damage, opts);
+      hitCount += 1;
     }
   }
+  return hitCount;
 }
 
 export function aimAtNearestEnemy(world, attacker) {
