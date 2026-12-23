@@ -1,0 +1,1 @@
+src/game/managers/AudioManager.js:70:    // Deterministic LCG for ±6% pitch jitter without touching Math.random

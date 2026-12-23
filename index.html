@@ -140,6 +140,28 @@
       cursor: pointer;
     }
     button.act:hover { background: #263252; border-color: #a855f7; }
+    /* T6: Emoji bar */
+    .emoji-bar {
+      position: fixed;
+      display: flex;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.85);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1px solid #334166;
+      z-index: 55;
+    }
+    .emoji-btn {
+      font-size: 26px;
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 8px;
+      touch-action: manipulation;
+    }
+    .emoji-btn:hover:not(:disabled) { background: rgba(76, 29, 149, 0.5); }
+    .emoji-btn:disabled { opacity: 0.3; cursor: not-allowed; }
   </style>
 </head>
 <body>
@@ -176,6 +198,7 @@
       <button class="act" id="btnToggleHitbox">Hitbox: OFF</button>
       <button class="act" id="btnClearScars">Clear Scars</button>
       <button class="act" id="btnResetMatch">↻ Reset</button>
+      <button class="act" id="btnMute">🔊 Sound</button>
     </div>
   </div>
   <!-- Touch controls container -->

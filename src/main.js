@@ -1,4 +1,4 @@
-// src/main.js — Wires authoritative World + BotController + T5 Touch/Mode UI to Canvas 2D
+// src/main.js — Wires authoritative World + BotController + T5 Touch/Mode UI + T6 Audio/Emoji
 
 import { World } from './logic/World.js';
 import { BotController } from './logic/BotController.js';
@@ -13,6 +13,7 @@ import { AnimationController } from './game/AnimationController.js';
 import { BackgroundManager } from './game/BackgroundManager.js';
 import { VfxManager } from './game/VfxManager.js';
 import { Renderer } from './game/Renderer.js';
+import { AudioManager } from './game/managers/AudioManager.js';
 import { InputState } from './ui/InputState.js';
 import {
   MODES,
@@ -24,6 +25,7 @@ import {
 } from './ui/LayoutManager.js';
 import { createTouchControls } from './ui/TouchControls.js';
 import { createModeSelector } from './ui/ModeSelector.js';
+import { createEmojiBar } from './ui/EmojiBar.js';
 
 // Prevent iOS Safari double-tap zoom + pinch gestures on the game surface
 document.addEventListener('gesturestart', (e) => e.preventDefault());
@@ -33,6 +35,7 @@ document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: fals
 
 const FIXED_STEP_MS = 1000 / TICK_RATE_HZ;
 const MAX_FRAME_DELTA_MS = 100;
+const EMOJI_TTL_TICKS = 90; // 1.5s @ 60 Hz
 
 const IS_TOUCH =
   (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) ||
@@ -56,6 +59,46 @@ const renderer = new Renderer({
   animationController,
 });
 
+// T6 AudioManager (unlocked lazily on first user gesture)
+const audioManager = new AudioManager({
+  platformMuted: () => {
+    // CrazyGames SDK — not wired yet in T6. Return false for now.
+    return false;
+  },
+});
+let audioUnlocked = false;
+let audioBgmStarted = false;
+
+function unlockAudioOnce() {
+  if (audioUnlocked) return;
+  audioUnlocked = true;
+  audioManager
+    .unlock()
+    .then(() => {
+      if (!audioBgmStarted) {
+        audioBgmStarted = true;
+        audioManager.startBgm('combat');
+      }
+    })
+    .catch(() => {
+      // Audio unavailable — silently ignore, game still works
+    });
+}
+
+document.addEventListener('pointerdown', unlockAudioOnce, { once: true });
+document.addEventListener('keydown', unlockAudioOnce, { once: true });
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) {
+    audioManager.pause();
+  } else {
+    audioManager.resume();
+  }
+});
+// CrazyGames SDK event (T7 will emit it — hook now for forward-compat)
+window.addEventListener('cg:pause', () => audioManager.pause());
+window.addEventListener('cg:resume', () => audioManager.resume());
+
 // HUD elements
 const p1NameLabel = document.getElementById('p1NameLabel');
 const p2NameLabel = document.getElementById('p2NameLabel');
@@ -72,6 +115,13 @@ let showHitbox = false;
 let world = null;
 let botP2 = null;
 let currentMode = MODES.BOT_1V1;
+
+// Per-player active emoji display state
+const emojis = {
+  p1: { char: null, ttlTicks: 0 },
+  p2: { char: null, ttlTicks: 0 },
+};
+let emojiBar = null;
 
 // Per-player input states (single source of truth for casts + touch movement)
 const inputStates = {
@@ -166,6 +216,26 @@ function rebuildTouchControls() {
   }
 }
 
+function rebuildEmojiBar() {
+  if (emojiBar) {
+    emojiBar.destroy();
+    emojiBar = null;
+  }
+  const players = isDualMode(currentMode) ? ['p1', 'p2'] : ['p1'];
+  emojiBar = createEmojiBar({
+    container: document.body,
+    getWorldTick: () => (world ? world.tick : 0),
+    onEmoji: (playerId, char) => {
+      if (!emojis[playerId]) return;
+      emojis[playerId].char = char;
+      emojis[playerId].ttlTicks = EMOJI_TTL_TICKS;
+      audioManager.playUi('click');
+    },
+    cooldownTicks: 90,
+    players,
+  });
+}
+
 function createMatch(seed = 1337) {
   const spawns = computeSpawnPositions(currentMode);
   world = new World({
@@ -180,6 +250,11 @@ function createMatch(seed = 1337) {
   inputStates.p1.reset();
   inputStates.p2.reset();
 
+  emojis.p1.char = null;
+  emojis.p1.ttlTicks = 0;
+  emojis.p2.char = null;
+  emojis.p2.ttlTicks = 0;
+
   if (currentMode === MODES.BOT_1V1) {
     botP2 = new BotController({ fighterId: 'p2', difficulty: 'normal' });
   } else {
@@ -188,15 +263,19 @@ function createMatch(seed = 1337) {
 
   backgroundManager.clear();
   vfxManager.reset();
+  audioManager.resetEvents();
   matchBanner.classList.add('hidden');
   updateHud();
+  if (emojiBar) emojiBar.refresh?.();
 }
 
 function onModeChange(newMode) {
   currentMode = newMode;
+  audioManager.playUi('mode_switch');
   syncStageOrientation();
   rebuildTouchControls();
   createMatch(1337);
+  rebuildEmojiBar();
 }
 
 function getBotInput(bot, w, fighterId) {
@@ -347,10 +426,35 @@ canvas.addEventListener('pointerdown', (e) => {
 document.getElementById('btnToggleHitbox').onclick = (e) => {
   showHitbox = !showHitbox;
   e.target.textContent = `Hitbox: ${showHitbox ? 'ON' : 'OFF'}`;
+  audioManager.playUi('click');
 };
-document.getElementById('btnClearScars').onclick = () => backgroundManager.clear();
-document.getElementById('btnResetMatch').onclick = () => createMatch((world.tick + 1337) >>> 0);
-document.getElementById('btnRematch').onclick = () => createMatch((world.tick + 1337) >>> 0);
+document.getElementById('btnClearScars').onclick = () => {
+  backgroundManager.clear();
+  audioManager.playUi('click');
+};
+document.getElementById('btnResetMatch').onclick = () => {
+  audioManager.playUi('click');
+  createMatch((world.tick + 1337) >>> 0);
+};
+document.getElementById('btnRematch').onclick = () => {
+  audioManager.playUi('click');
+  createMatch((world.tick + 1337) >>> 0);
+};
+
+const btnMute = document.getElementById('btnMute');
+if (btnMute) {
+  btnMute.onclick = () => {
+    const nowMuted = !audioManager.userMuted;
+    audioManager.setUserMuted(nowMuted);
+    btnMute.textContent = nowMuted ? '🔇 Muted' : '🔊 Sound';
+    if (!nowMuted) {
+      audioManager.playUi('click');
+      if (audioUnlocked && !audioManager.bgmTimer) {
+        audioManager.startBgm('combat');
+      }
+    }
+  };
+}
 
 // Initialize UI + default Bot 1v1 match
 modeSelector = createModeSelector({
@@ -361,6 +465,7 @@ modeSelector = createModeSelector({
 syncStageOrientation();
 rebuildTouchControls();
 createMatch(1337);
+rebuildEmojiBar();
 
 // Fixed 60 Hz simulation accumulator + presentation loop
 let lastFrameTs = null;
@@ -403,8 +508,22 @@ function frame(nowTs) {
       }
     }
 
-    // Consume every tick's events immediately so catch-up ticks never drop VFX
+    // Consume every tick's events immediately so catch-up ticks never drop VFX or SFX
     vfxManager.consumeEvents(tickEvents, world.simTimeMs, backgroundManager);
+    for (let i = 0; i < tickEvents.length; i++) {
+      audioManager.playEvent(world, tickEvents[i]);
+    }
+
+    // Decrement active emoji TTLs
+    if (emojis.p1.ttlTicks > 0) {
+      emojis.p1.ttlTicks -= 1;
+      if (emojis.p1.ttlTicks <= 0) emojis.p1.char = null;
+    }
+    if (emojis.p2.ttlTicks > 0) {
+      emojis.p2.ttlTicks -= 1;
+      if (emojis.p2.ttlTicks <= 0) emojis.p2.char = null;
+    }
+
     accumulatorMs -= FIXED_STEP_MS;
   }
 
@@ -412,8 +531,10 @@ function frame(nowTs) {
     showHitbox,
     hpBarDirections: computeHpBarDirections(currentMode),
     arenaRotation: computeArenaRotation(currentMode),
+    emojis,
   });
   updateHud();
+  if (emojiBar) emojiBar.refresh?.();
   requestAnimationFrame(frame);
 }
 

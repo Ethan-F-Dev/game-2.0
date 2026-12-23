@@ -1,0 +1,67 @@
+{
+  "ticket": "T6",
+  "date_utc": "2026-12-23T05:38:04.400Z",
+  "status": "complete",
+  "test_result": {
+    "total": 85,
+    "pass": 85,
+    "fail": 0,
+    "exit_code": 0
+  },
+  "files": [
+    {
+      "path": "src/game/managers/AudioManager.js",
+      "sha256": "854427eefebecbb2fbb63201a0c6726e2b008186621a406c2998d02599911242",
+      "loc": 699
+    },
+    {
+      "path": "src/game/managers/IconManager.js",
+      "sha256": "87332c9d0d2d2ae08d9f2c916d74ddbbe9e771134dac71316b96ca20cb433d7c",
+      "loc": 158
+    },
+    {
+      "path": "src/ui/EmojiBar.js",
+      "sha256": "68b3b447432d9a35d1613750850aaed0600105f445b4ff14d59333bd473b4508",
+      "loc": 170
+    },
+    {
+      "path": "src/game/Renderer.js",
+      "sha256": "804e3be8cfadb552affd706fa7bf23e4c3c8a281fe84abe696f5582887cb218d",
+      "loc": 371
+    },
+    {
+      "path": "src/main.js",
+      "sha256": "60188a2d66ef4913a0e2f29cc6845ded015b1de4e5da728468975935f2c6f23f",
+      "loc": 541
+    },
+    {
+      "path": "index.html",
+      "sha256": "7fc2b2680f333a4f44deac3b1db12708ba0e4856f6f7a6000fe78394ee37f766",
+      "loc": 210
+    },
+    {
+      "path": "tests/t6_audio_emoji.test.js",
+      "sha256": "2816ab0aa9de73b6a589e12433c8e67069411f8138079011f2897da8d27c0547",
+      "loc": 247
+    }
+  ],
+  "evidence_files": [
+    "EVIDENCE/T6/REPORT.md",
+    "EVIDENCE/T6/manifest.json",
+    "EVIDENCE/T6/deviations.md",
+    "EVIDENCE/T6/tests/output.txt",
+    "EVIDENCE/T6/audits/forbidden_tokens.txt",
+    "EVIDENCE/T6/audits/loc.txt",
+    "EVIDENCE/T6/audits/git_diff_logic.txt",
+    "EVIDENCE/T6/audits/git_diff_heroes.txt",
+    "EVIDENCE/T6/audits/git_diff_other_game.txt"
+  ],
+  "commands_run": [
+    "npm test (85/85 pass, exit 0)",
+    "git diff src/logic/ (empty)",
+    "git diff src/game/heroes/ (empty)",
+    "git diff VfxManager/ViewportSync/AnimationController/BackgroundManager (empty)",
+    "grep forbidden tokens (empty)",
+    "manual browser check: all audio + emoji items confirmed"
+  ]
+}

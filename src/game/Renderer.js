@@ -280,7 +280,43 @@ export class Renderer {
 
     // HP bar direction (defaults to 'up' if options.hpBarDirections is absent)
     const dir = (options.hpBarDirections && options.hpBarDirections[f.id]) || 'up';
-    this._drawHpBar(ctx, f, dir, options.arenaRotation || 0);
+    const arenaRotation = options.arenaRotation || 0;
+    this._drawHpBar(ctx, f, dir, arenaRotation);
+
+    // Emoji overlay (T6) — floating emoji above fighter's HP bar for 90 ticks
+    if (options.emojis && options.emojis[f.id]) {
+      const em = options.emojis[f.id];
+      if (em.char && em.ttlTicks > 0) {
+        const alpha = Math.min(1, em.ttlTicks / 20); // fade out last 20 ticks
+        const emojiOffsets = {
+          up:    { x: 0,   y: -70 },
+          down:  { x: 0,   y: 60 },
+          left:  { x: -68, y: 0 },
+          right: { x: 68,  y: 0 },
+        };
+        const off = emojiOffsets[dir] || emojiOffsets.up;
+
+        ctx.save();
+        ctx.translate(f.x + off.x, f.y + off.y);
+        if (arenaRotation === 90 || arenaRotation === -90) {
+          // Undo portrait arena rotation so emoji stays upright for P1 (bottom seat)
+          ctx.rotate((-arenaRotation * Math.PI) / 180);
+          // Flip 180° for the opposite seat (P2 at top) to match P2's controls & emoji bar
+          if (
+            (arenaRotation === -90 && dir === 'left') ||
+            (arenaRotation === 90 && dir === 'right')
+          ) {
+            ctx.rotate(Math.PI);
+          }
+        }
+        ctx.globalAlpha = alpha;
+        ctx.font = '36px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(em.char, 0, 0);
+        ctx.restore();
+      }
+    }
   }
 
   _drawHpBar(ctx, fighter, direction = 'up', arenaRotation = 0) {
