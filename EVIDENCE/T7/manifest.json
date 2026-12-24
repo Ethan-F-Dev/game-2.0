@@ -1,0 +1,71 @@
+{
+  "ticket": "T7",
+  "date_utc": "2026-12-24T04:10:38.319Z",
+  "status": "complete",
+  "test_result": {
+    "total": 103,
+    "pass": 103,
+    "fail": 0,
+    "exit_code": 0
+  },
+  "files": [
+    {
+      "path": "docs/PROJECT_PLAN.md",
+      "sha256": "c6eafa68ddd848a9c059fd5d1f162e336d4c5a41389771047e70fe93b57ef426",
+      "loc": 126
+    },
+    {
+      "path": "src/ui/FeatureFlags.js",
+      "sha256": "d34d7fdfdf9d44e2cbc07910b3fa084ba8b5cacd5b52a7a0b69d9353943d2444",
+      "loc": 6
+    },
+    {
+      "path": "src/ui/ThemeConfig.js",
+      "sha256": "94545669e48e1be8601ccf52fcdfbf853445d33386809a0dd7bc74a6877366f3",
+      "loc": 28
+    },
+    {
+      "path": "src/ui/PageManager.js",
+      "sha256": "c7ae47803ffd5f588aa32bc6f3a84ee513650848cd25469dd9843c28c97f817d",
+      "loc": 60
+    },
+    {
+      "path": "src/demo/BackgroundLoop.js",
+      "sha256": "f932a6c44b28a6e18207d9400fc225c429ecb11bc6a62cca85fcb2236c5a9ab2",
+      "loc": 54
+    },
+    {
+      "path": "src/demo/BackgroundDemo.js",
+      "sha256": "6a25c5fed4fbf7adb2e2d2b538327402f1f62c52ada859c02c78cc21642488ec",
+      "loc": 250
+    },
+    {
+      "path": "src/ui/pages/MainPage.js",
+      "sha256": "19f32bf4cac080451b53a02d1a75b450198162b978ea2220abc3652d41be4e99",
+      "loc": 65
+    },
+    {
+      "path": "tests/t7_page_manager.test.js",
+      "sha256": "4ad9462b08df9a23c50ea86b28d881cdcea0d7e7359c84df8b4ec7f65fc9d578",
+      "loc": 181
+    },
+    {
+      "path": "src/main.js",
+      "sha256": "fc93f9d7b16dbc4e784dbcd78e1c628f7188bd3b4f97c877647ec30633bf015a",
+      "loc": 621
+    },
+    {
+      "path": "index.html",
+      "sha256": "bfdb44734b9c59e4fd3317cb42ecaf51650e42803e0bf0194c5e215224b6cddc",
+      "loc": 357
+    }
+  ],
+  "commands_run": [
+    "npm test (103/103 pass, exit 0)",
+    "forbidden_tokens grep (all 4 folders empty)",
+    "wc -l src/logic/*.js src/logic/roster/*.js",
+    "git diff src/logic/ (empty)",
+    "git diff src/game/ (empty)",
+    "manual browser check: main page + animated bg + menu navigation + fade loop"
+  ]
+}
