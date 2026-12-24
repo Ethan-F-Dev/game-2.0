@@ -1,4 +1,4 @@
-// src/main.js — Wires authoritative World + BotController + T5 Touch/Mode UI + T6 Audio/Emoji
+// src/main.js — Wires authoritative World + BotController + T5 Touch + T6 Audio/Emoji + T7 Page Flow
 
 import { World } from './logic/World.js';
 import { BotController } from './logic/BotController.js';
@@ -24,8 +24,11 @@ import {
   isDualMode,
 } from './ui/LayoutManager.js';
 import { createTouchControls } from './ui/TouchControls.js';
-import { createModeSelector } from './ui/ModeSelector.js';
 import { createEmojiBar } from './ui/EmojiBar.js';
+import { PageManager } from './ui/PageManager.js';
+import { THEME } from './ui/ThemeConfig.js';
+import { createMainPage } from './ui/pages/MainPage.js';
+import { BackgroundDemo } from './demo/BackgroundDemo.js';
 
 // Prevent iOS Safari double-tap zoom + pinch gestures on the game surface
 document.addEventListener('gesturestart', (e) => e.preventDefault());
@@ -45,7 +48,6 @@ const canvas = document.getElementById('arenaCanvas');
 const ctx = canvas.getContext('2d');
 const stageWrap = document.getElementById('stageWrap');
 const touchRoot = document.getElementById('touchRoot') || document.body;
-const modeSelectorRoot = document.getElementById('modeSelectorRoot') || document.body;
 
 const viewport = new ViewportSync(canvas, ARENA_WIDTH, ARENA_HEIGHT);
 const animationController = new AnimationController();
@@ -62,7 +64,7 @@ const renderer = new Renderer({
 // T6 AudioManager (unlocked lazily on first user gesture)
 const audioManager = new AudioManager({
   platformMuted: () => {
-    // CrazyGames SDK — not wired yet in T6. Return false for now.
+    // CrazyGames SDK — not wired yet. Return false for now.
     return false;
   },
 });
@@ -95,9 +97,28 @@ document.addEventListener('visibilitychange', () => {
     audioManager.resume();
   }
 });
-// CrazyGames SDK event (T7 will emit it — hook now for forward-compat)
 window.addEventListener('cg:pause', () => audioManager.pause());
 window.addEventListener('cg:resume', () => audioManager.resume());
+
+// T7 — Page manager + background demo
+const pageManager = new PageManager();
+const bgCanvas = document.getElementById('bgDemoCanvas');
+if (bgCanvas && THEME.background.canvasSize) {
+  bgCanvas.width = THEME.background.canvasSize.w;
+  bgCanvas.height = THEME.background.canvasSize.h;
+}
+if (bgCanvas && typeof THEME.background.opacity === 'number') {
+  bgCanvas.style.opacity = String(THEME.background.opacity);
+}
+const bgDemo = bgCanvas
+  ? new BackgroundDemo(bgCanvas, {
+      seed: 999,
+      heroA: THEME.background.heroA,
+      heroB: THEME.background.heroB,
+      fps: THEME.background.fps,
+      holdAfterMatchTicks: THEME.background.holdAfterMatchTicks,
+    })
+  : null;
 
 // HUD elements
 const p1NameLabel = document.getElementById('p1NameLabel');
@@ -130,7 +151,6 @@ const inputStates = {
 };
 let p1Controls = null;
 let p2Controls = null;
-let modeSelector = null;
 
 // Desktop keyboard + mouse state for P1
 const keys = Object.create(null);
@@ -269,15 +289,6 @@ function createMatch(seed = 1337) {
   if (emojiBar) emojiBar.refresh?.();
 }
 
-function onModeChange(newMode) {
-  currentMode = newMode;
-  audioManager.playUi('mode_switch');
-  syncStageOrientation();
-  rebuildTouchControls();
-  createMatch(1337);
-  rebuildEmojiBar();
-}
-
 function getBotInput(bot, w, fighterId) {
   if (!bot) return null;
   if (typeof bot.decide === 'function') return bot.decide(w, fighterId);
@@ -384,6 +395,7 @@ if (typeof ResizeObserver !== 'undefined') {
 
 // Keyboard + Mouse bindings for P1
 window.addEventListener('keydown', (e) => {
+  if (pageManager.current !== 'game') return;
   const k = e.key.toLowerCase();
   keys[k] = true;
   if (k === 'j' || k === 'f') inputStates.p1.queueCast('atk');
@@ -456,22 +468,89 @@ if (btnMute) {
   };
 }
 
-// Initialize UI + default Bot 1v1 match
-modeSelector = createModeSelector({
-  container: modeSelectorRoot,
-  initialMode: currentMode,
-  onChange: onModeChange,
+// T7 — Page-based flow (replaces ModeSelector)
+const mainPageRoot = document.getElementById('pageMain');
+const gamePageRoot = document.getElementById('pageGame');
+
+function setPageVisibility() {
+  const onMain = pageManager.current === 'main';
+  if (mainPageRoot) mainPageRoot.classList.toggle('hidden', !onMain);
+  if (gamePageRoot) gamePageRoot.classList.toggle('hidden', onMain);
+}
+
+pageManager.register('main', {
+  onEnter: () => {
+    setPageVisibility();
+    if (bgDemo) bgDemo.start();
+  },
+  onExit: () => {
+    if (bgDemo) bgDemo.pause();
+  },
 });
-syncStageOrientation();
-rebuildTouchControls();
-createMatch(1337);
-rebuildEmojiBar();
+
+pageManager.register('game', {
+  onEnter: (params) => {
+    setPageVisibility();
+    if (bgDemo) bgDemo.pause();
+    const newMode = params?.mode ?? MODES.BOT_1V1;
+    currentMode = newMode;
+    audioManager.playUi('mode_switch');
+    syncStageOrientation();
+    rebuildTouchControls();
+    createMatch(1337);
+    rebuildEmojiBar();
+  },
+  onExit: () => {
+    // Clean up per-page touch controls, emoji bar, and held inputs
+    if (p1Controls) { p1Controls.destroy(); p1Controls = null; }
+    if (p2Controls) { p2Controls.destroy(); p2Controls = null; }
+    if (emojiBar) { emojiBar.destroy(); emojiBar = null; }
+    for (const k of Object.keys(keys)) keys[k] = false;
+    pointerWorld.active = false;
+  },
+});
+
+// Build main page DOM
+const mainPageContent = document.getElementById('mainPageContent');
+if (mainPageContent) {
+  createMainPage({
+    container: mainPageContent,
+    theme: THEME,
+    onMenuClick: (menuId) => {
+      audioManager.playUi('click');
+      if (menuId === 'bot') {
+        pageManager.goTo('game', { mode: MODES.BOT_1V1 });
+      } else if (menuId === 'dual') {
+        pageManager.goTo('game', { mode: MODES.DUAL_180 });
+      }
+      // 'online' is disabled — click handler doesn't fire
+    },
+  });
+}
+
+// Back button on game page
+const btnBackToMenu = document.getElementById('btnBackToMenu');
+if (btnBackToMenu) {
+  btnBackToMenu.addEventListener('click', () => {
+    audioManager.playUi('click');
+    pageManager.back();
+  });
+}
 
 // Fixed 60 Hz simulation accumulator + presentation loop
 let lastFrameTs = null;
 let accumulatorMs = 0;
 
 function frame(nowTs) {
+  requestAnimationFrame(frame);
+
+  // T7 — Only run game simulation when on game page
+  if (pageManager.current !== 'game' || !world) {
+    lastFrameTs = nowTs;
+    accumulatorMs = 0;
+    return;
+  }
+
   if (lastFrameTs === null) lastFrameTs = nowTs;
   const frameDeltaMs = Math.min(MAX_FRAME_DELTA_MS, Math.max(0, nowTs - lastFrameTs));
   lastFrameTs = nowTs;
@@ -535,7 +614,8 @@ function frame(nowTs) {
   });
   updateHud();
   if (emojiBar) emojiBar.refresh?.();
-  requestAnimationFrame(frame);
 }
 
+// T7 — Boot sequence (page-based)
+pageManager.goTo('main');
 requestAnimationFrame(frame);

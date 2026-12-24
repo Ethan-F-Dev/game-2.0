@@ -7,23 +7,158 @@
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
     html, body {
+      margin: 0;
+      padding: 0;
       width: 100%;
       height: 100%;
       background: #070910;
       color: #eef2ff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 10px;
-      gap: 8px;
       overflow: hidden;
       touch-action: manipulation;
       -webkit-touch-callout: none;
       -webkit-user-select: none;
       user-select: none;
     }
+
+    /* === T7 Page-based layout === */
+    .page {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px;
+    }
+    .page.hidden {
+      display: none;
+    }
+
+    /* Main page — full bleed */
+    #pageMain {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #bgDemoCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.35;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .main-content {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: clamp(16px, 5vh, 48px) 20px;
+      text-align: center;
+    }
+
+    #mainPageContent {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Neon title */
+    .title-main {
+      font-size: clamp(32px, 8vw, 64px);
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      color: #f0abfc;
+      text-shadow:
+        0 0 12px #e879f9,
+        0 0 24px #a855f7,
+        0 0 48px #7e22ce;
+      margin: 0;
+      line-height: 1.1;
+    }
+
+    .title-version {
+      color: #fde047;
+      text-shadow: 0 0 10px #fde047, 0 0 20px #f97316;
+    }
+
+    .title-version.neon {
+      animation: neon-flicker 2s ease-in-out infinite;
+    }
+
+    .title-subtitle {
+      font-size: clamp(11px, 2vw, 14px);
+      color: #cbd5e1;
+      letter-spacing: 6px;
+      text-transform: uppercase;
+      opacity: 0.7;
+      margin: 0;
+      padding-left: 6px; /* visual balance from letter-spacing */
+    }
+
+    @keyframes neon-flicker {
+      0%, 100% { opacity: 1; filter: brightness(1); }
+      45% { opacity: 1; filter: brightness(1.15); }
+      50% { opacity: 0.92; filter: brightness(0.95); }
+      55% { opacity: 1; filter: brightness(1.15); }
+      60% { opacity: 0.95; filter: brightness(1); }
+    }
+
+    /* Menu */
+    .menu-items {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-top: auto;
+      padding-top: 16px;
+      min-width: 240px;
+    }
+
+    .menu-btn {
+      padding: 14px 32px;
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      background: rgba(76, 29, 149, 0.75);
+      border: 2px solid #a855f7;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      letter-spacing: 1px;
+      touch-action: manipulation;
+    }
+
+    .menu-btn:hover:not(:disabled) {
+      background: rgba(147, 51, 234, 0.9);
+      border-color: #e879f9;
+      box-shadow: 0 0 20px rgba(232, 121, 249, 0.5);
+      transform: translateY(-2px);
+    }
+
+    .menu-btn:active:not(:disabled) {
+      transform: translateY(0);
+    }
+
+    .menu-btn.disabled,
+    .menu-btn:disabled {
+      opacity: 0.4;
+      cursor: not-allowed;
+      background: rgba(51, 65, 85, 0.6);
+      border-color: #475569;
+      color: #94a3b8;
+    }
+
     .stage-wrap {
       position: relative;
       width: 100%;
@@ -165,46 +300,58 @@
   </style>
 </head>
 <body>
-  <div class="stage-wrap" id="stageWrap">
-    <canvas id="arenaCanvas"></canvas>
-    <div class="hud-overlay">
-      <div class="hud-top">
-        <div class="fighter-card p1">
-          <div class="name-row">
-            <span id="p1NameLabel">P1: tai (Cyan)</span>
-            <span id="p1HpText">2600 / 2600</span>
+  <!-- Main page -->
+  <div id="pageMain" class="page">
+    <canvas id="bgDemoCanvas" width="480" height="270"></canvas>
+    <div class="main-content">
+      <div id="mainPageContent"></div>
+    </div>
+  </div>
+
+  <!-- Game page (initial: hidden) -->
+  <div id="pageGame" class="page hidden">
+    <div class="stage-wrap" id="stageWrap">
+      <canvas id="arenaCanvas"></canvas>
+      <div class="hud-overlay">
+        <div class="hud-top">
+          <div class="fighter-card p1">
+            <div class="name-row">
+              <span id="p1NameLabel">P1: tai (Cyan)</span>
+              <span id="p1HpText">2600 / 2600</span>
+            </div>
+            <div class="hp-track"><div class="hp-fill p1" id="p1HpBar" style="width:100%"></div></div>
           </div>
-          <div class="hp-track"><div class="hp-fill p1" id="p1HpBar" style="width:100%"></div></div>
-        </div>
-        <div class="clock-pill" id="matchClockPill">01:30 • TICK 0</div>
-        <div class="fighter-card p2">
-          <div class="name-row">
-            <span id="p2HpText">2400 / 2400</span>
-            <span id="p2NameLabel">BOT: abyss_claw (Crimson)</span>
+          <div class="clock-pill" id="matchClockPill">01:30 • TICK 0</div>
+          <div class="fighter-card p2">
+            <div class="name-row">
+              <span id="p2HpText">2400 / 2400</span>
+              <span id="p2NameLabel">BOT: abyss_claw (Crimson)</span>
+            </div>
+            <div class="hp-track"><div class="hp-fill p2" id="p2HpBar" style="width:100%"></div></div>
           </div>
-          <div class="hp-track"><div class="hp-fill p2" id="p2HpBar" style="width:100%"></div></div>
         </div>
       </div>
+      <div class="banner-overlay hidden" id="matchBanner">
+        <h2 id="bannerTitle">MATCH COMPLETE</h2>
+        <p id="bannerSub"></p>
+        <button class="act" id="btnRematch">↻ Rematch</button>
+      </div>
     </div>
-    <div class="banner-overlay hidden" id="matchBanner">
-      <h2 id="bannerTitle">MATCH COMPLETE</h2>
-      <p id="bannerSub"></p>
-      <button class="act" id="btnRematch">↻ Rematch</button>
+    <div class="toolbar">
+      <button class="act" id="btnBackToMenu">← 主頁</button>
+      <span>Controls: <strong>WASD</strong> Move • <strong>Mouse</strong> Aim • <strong>Click / J / F</strong> ATK • <strong>Q / G</strong> S1 • <strong>E / H</strong> S2 • <strong>Space / R</strong> S3</span>
+      <div class="btn-row">
+        <button class="act" id="btnMute">🔊 Sound</button>
+        <button class="act" id="btnToggleHitbox">Hitbox: OFF</button>
+        <button class="act" id="btnClearScars">Clear Scars</button>
+        <button class="act" id="btnResetMatch">↻ Reset</button>
+      </div>
     </div>
   </div>
-  <div class="toolbar">
-    <span>Controls: <strong>WASD</strong> Move • <strong>Mouse</strong> Aim • <strong>Click / J / F</strong> ATK • <strong>Q / G</strong> S1 • <strong>E / H</strong> S2 • <strong>Space / R</strong> S3</span>
-    <div class="btn-row">
-      <button class="act" id="btnToggleHitbox">Hitbox: OFF</button>
-      <button class="act" id="btnClearScars">Clear Scars</button>
-      <button class="act" id="btnResetMatch">↻ Reset</button>
-      <button class="act" id="btnMute">🔊 Sound</button>
-    </div>
-  </div>
-  <!-- Touch controls container -->
+
+  <!-- Overlay containers -->
   <div id="touchRoot" style="position:fixed;inset:0;pointer-events:none;z-index:40;"></div>
-  <!-- Mode selector container -->
-  <div id="modeSelectorRoot" style="position:fixed;inset:0;pointer-events:none;z-index:50;"></div>
+
   <script type="module" src="/src/main.js"></script>
 </body>
 </html>
