@@ -12,9 +12,19 @@ import {
 import { clamp, hitTestGroundProjectile } from './Geometry2D.js';
 import { resolveDamage } from './DamagePipeline.js';
 import { getHeroDef } from './roster/index.js';
+import { USE_STAMINA } from './FeatureFlags.js';
 
 export function tickFighterDashAndZ(world, fighter) {
   if (fighter.dash) {
+    if (fighter.status.groundedTicks > 0) {
+      fighter.dash = null;
+      fighter.zHeight = 0;
+      return;
+    }
+    if (USE_STAMINA && fighter.stamina > 0) {
+      fighter.stamina = Math.max(0, fighter.stamina - 1);
+    }
+
     const d = fighter.dash;
     d.elapsedTicks += 1;
     const t = Math.min(1, d.elapsedTicks / d.durationTicks);
@@ -41,6 +51,10 @@ export function tickFighterDashAndZ(world, fighter) {
       world.emitEvent('DASH_END', fighter.id, { x: fighter.x, y: fighter.y });
     }
     return;
+  }
+
+  if (USE_STAMINA && fighter.stamina < fighter.maxStamina) {
+    fighter.stamina = Math.min(fighter.maxStamina, fighter.stamina + 0.25);
   }
 
   if (fighter.zHeight > 0 && fighter.status.knockupAppliedTick !== world.tick) {
@@ -176,6 +190,29 @@ export function tickProjectiles(world) {
           attackType: sZone.attackType,
         });
       }
+    }
+  }
+}
+
+export function resolveBodyCollisions(world) {
+  const fighters = world.fighters;
+  for (let i = 0; i < fighters.length; i++) {
+    for (let j = i + 1; j < fighters.length; j++) {
+      const a = fighters[i];
+      const b = fighters[j];
+      if (a.isDead || b.isDead) continue;
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const dist = Math.hypot(dx, dy);
+      const minDist = a.radius + b.radius;
+      if (dist >= minDist || dist < 1e-4) continue;
+      const overlap = (minDist - dist) * 0.5;
+      const nx = dx / dist;
+      const ny = dy / dist;
+      a.x = clamp(a.x - nx * overlap, ARENA_MIN_X + a.radius, ARENA_MAX_X - a.radius);
+      a.y = clamp(a.y - ny * overlap, ARENA_MIN_Y + a.radius, ARENA_MAX_Y - a.radius);
+      b.x = clamp(b.x + nx * overlap, ARENA_MIN_X + b.radius, ARENA_MAX_X - b.radius);
+      b.y = clamp(b.y + ny * overlap, ARENA_MIN_Y + b.radius, ARENA_MAX_Y - b.radius);
     }
   }
 }
