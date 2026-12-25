@@ -1,15 +1,9 @@
 // src/logic/roster/abyssClaw.js — 0.駭爪 (Abyss Claw) hero spec & deterministic skill handlers
 
 import { ABYSS_CLAW_SPEC } from '../Constants.js';
-import { degToRad } from '../Geometry2D.js';
-import { applyBuff, removeBuff } from '../BuffSystem.js';
-import {
-  aimAtNearestEnemy,
-  applySectorToEnemies,
-  cdValue,
-  clampArenaPos,
-  computeLockDashDest,
-} from './helpers.js';
+import { applyBuff, removeBuff, applyHeal } from '../BuffSystem.js';
+import { cdValue, clampArenaPos, computeLockDashDest } from './helpers.js';
+import { handleAbyssScheduledAction } from './abyssClawHelpers.js';
 
 const S = ABYSS_CLAW_SPEC;
 
@@ -23,6 +17,17 @@ export const abyssClawHero = {
     moveAnimTicks: S.moveAnimTicks,
     physicalDef: S.physicalDef,
     specialDef: S.specialDef,
+  },
+
+  passive: {
+    onDealDamage(world, self, target, damage, opts) {
+      if (damage <= 0) return;
+      const ratio = opts.lifestealRatio ?? S.passive.lifestealRatioDefault;
+      const heal = Math.round(damage * ratio);
+      if (heal > 0) {
+        applyHeal(world, self, heal, { source: 'claw_passive' });
+      }
+    },
   },
 
   skills: Object.freeze({
@@ -191,58 +196,6 @@ export const abyssClawHero = {
   onTick() {},
 
   onScheduledAction(world, fighter, action) {
-    if (action.kind === 'abyss_s3_end') {
-      fighter.customBag.giantClawScale = 1.0;
-      world.emitEvent('S3_END', fighter.id, {});
-      return;
-    }
-    if (fighter.isDead || fighter.hp <= 0 || fighter.status.stunTicks > 0) return;
-
-    if (action.kind === 'abyss_atk') {
-      world.emitEvent('VFX_SINGLE_CLAW', fighter.id, {
-        x: fighter.x, y: fighter.y, facingAngle: fighter.facingAngle, hand: action.hand,
-      });
-      applySectorToEnemies(world, fighter, S.atk.sectorRange, degToRad(S.atk.sectorArcDeg), S.atk.damage, {
-        skill: 'atk', shake: 2,
-        damageType: S.atk.damageType,
-        attackType: S.atk.attackType,
-      });
-    } else if (action.kind === 'abyss_emp_atk') {
-      world.emitEvent('VFX_DUAL_CLAW', fighter.id, {
-        x: fighter.x, y: fighter.y, facingAngle: fighter.facingAngle,
-      });
-      applySectorToEnemies(world, fighter, S.empAtk.sectorRange, degToRad(S.empAtk.sectorArcDeg), S.empAtk.damage, {
-        skill: 'empAtk', fluorescentMarkTicks: S.empAtk.fluorescentMarkTicks, shake: 5,
-        damageType: S.empAtk.damageType,
-        attackType: S.empAtk.attackType,
-      });
-    } else if (action.kind === 'abyss_s2_hit') {
-      aimAtNearestEnemy(world, fighter);
-      fighter.anim.hand = action.hand;
-      world.emitEvent('VFX_SINGLE_CLAW', fighter.id, {
-        x: fighter.x, y: fighter.y, facingAngle: fighter.facingAngle, hand: action.hand, hitIndex: action.hitIndex,
-      });
-      applySectorToEnemies(world, fighter, S.s2.sectorRange, degToRad(S.s2.sectorArcDeg), action.damage, {
-        skill: `s2_${action.hitIndex}`, shake: 3,
-        damageType: S.s2.damageType,
-        attackType: S.s2.attackType,
-      });
-    } else if (action.kind === 'abyss_s3_hit') {
-      aimAtNearestEnemy(world, fighter);
-      fighter.anim.ultStage = action.style;
-      const arcDeg = action.style === 'uppercut' ? S.s3.sectorArcDegUppercut : S.s3.sectorArcDegSlash;
-      world.emitEvent('VFX_GIANT_CLAW', fighter.id, {
-        x: fighter.x, y: fighter.y, facingAngle: fighter.facingAngle, style: action.style, hitIndex: action.hitIndex,
-      });
-      applySectorToEnemies(world, fighter, S.s3.sectorRange, degToRad(arcDeg), action.damage, {
-        skill: `s3_${action.hitIndex}`,
-        stunTicks: action.stunTicks,
-        knockupZ: action.knockupZ,
-        hitstopTicks: action.hitstopTicks,
-        shake: action.style === 'uppercut' ? 11 : 6,
-        damageType: S.s3.damageType,
-        attackType: S.s3.attackType,
-      });
-    }
+    handleAbyssScheduledAction(world, fighter, action);
   },
 };

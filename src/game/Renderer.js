@@ -164,9 +164,9 @@ export class Renderer {
 
       ctx.save();
       ctx.translate(f.x, f.y);
-      if (koTicks > 0) {
-        ctx.globalAlpha = Math.max(0, Math.min(1, koTicks / STATUS_KO_TICKS));
-      }
+      const baseAlpha = koTicks > 0 ? Math.max(0, Math.min(1, koTicks / STATUS_KO_TICKS)) : 1;
+      const untargetableAlpha = status.untargetableTicks > 0 ? 0.4 : 1.0;
+      ctx.globalAlpha = baseAlpha * untargetableAlpha;
 
       // Squash/stretch wraps hero art (matches legacy)
       if (status.squashTicks > 0) {

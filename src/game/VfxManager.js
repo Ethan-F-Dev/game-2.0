@@ -127,7 +127,7 @@ export class VfxManager {
         this._addShake(type === 'PROJ_HIT' ? 7 : 3, 0.16);
         this._spawnBurst(x, y, type === 'PROJ_HIT' ? 20 : 10, '#f97316', '#fde047', rng);
       } else if (type === 'DAMAGE' || type === 'HIT' || type === 'MELEE_HIT') {
-        const dmg = Math.round(ev.amount ?? ev.damage ?? 0);
+        const dmg = Math.round(ev.hpDamage ?? ev.amount ?? ev.damage ?? 0);
         const heavy = dmg >= 350 || Boolean(ev.applyFluorescentMark) || Boolean(ev.knockupZ);
         const primary = ev.color || (ev.heroId === 'tai' ? '#f97316' : '#c084fc');
         const secondary = ev.secondaryColor || (ev.heroId === 'tai' ? '#fde047' : '#f0abfc');

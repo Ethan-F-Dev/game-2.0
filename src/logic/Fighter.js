@@ -131,6 +131,9 @@ export function cloneFighter(f) {
   if (f.customBag.ultDragonHitCdByTarget) {
     customBag.ultDragonHitCdByTarget = { ...f.customBag.ultDragonHitCdByTarget };
   }
+  if (Array.isArray(f.customBag.pendingS2ZoneDamages)) {
+    customBag.pendingS2ZoneDamages = [...f.customBag.pendingS2ZoneDamages];
+  }
 
   return {
     id: f.id,

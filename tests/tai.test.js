@@ -12,136 +12,236 @@ function makeTaiDuel(distance = 90) {
   });
 }
 
-test('tai ATK heals 32 HP on hit landing (hit-gated passive)', () => {
+test('tai ATK deals 100 dmg, 36t cooldown, flame +2 on hit after 6t windup', () => {
   const world = makeTaiDuel(90);
   const p1 = world.getFighter('p1');
-  p1.hp = 2000;
+  const p2 = world.getFighter('p2');
+  assert.equal(p1.maxHp, 3400);
+
+  world.step({ p1: { aimAngle: 0, cast: 'atk' } }); // tick 1
+  assert.equal(p1.cooldowns.atk, 36);
+
+  for (let t = 2; t <= 6; t++) world.step({});
+  assert.equal(p2.hp, 2300, 'should not hit before 6t windup completes');
+  assert.equal(p1.customBag.flame, 0);
+
+  world.step({}); // tick 7 (1 + 6)
+  assert.equal(p2.hp, 2300 - 100);
+  assert.equal(p1.customBag.flame, 2);
+});
+
+test('tai ATK deals 120 dmg when enemy < 50% HP', () => {
+  const world = makeTaiDuel(90);
+  const p1 = world.getFighter('p1');
+  const p2 = world.getFighter('p2');
+  p2.hp = 1000; // < 50% of 2300
+
+  world.step({ p1: { aimAngle: 0, cast: 'atk' } });
+  for (let t = 2; t <= 7; t++) world.step({});
+
+  assert.equal(p2.hp, 1000 - 120);
+  assert.equal(p1.customBag.flame, 2);
+});
+
+test('tai ATK heals 80% of damage when enemy < 50% HP', () => {
+  const world = makeTaiDuel(90);
+  const p1 = world.getFighter('p1');
+  const p2 = world.getFighter('p2');
+  p1.hp = 2500;
+  p2.hp = 1000;
 
   const healEvents = [];
-  world.step({ p1: { aimAngle: 0, cast: 'atk' } }); // tick 1
-  for (let t = 2; t <= 6; t++) {
+  world.step({ p1: { aimAngle: 0, cast: 'atk' } });
+  for (let t = 2; t <= 7; t++) {
     for (const ev of world.step({})) {
       if (ev.type === 'HEAL' && ev.id === 'p1') healEvents.push(ev);
     }
   }
 
+  assert.equal(p2.hp, 1000 - 120);
   assert.equal(healEvents.length, 1);
-  assert.equal(healEvents[0].source, 'tai_atk_lifesteal');
-  assert.equal(p1.hp, 2000 + 32);
+  assert.equal(healEvents[0].source, 'tai_passive_low_hp');
+  assert.equal(healEvents[0].amount, 96);
+  assert.equal(p1.hp, 2500 + 96);
 });
 
-test('tai ATK does not heal when it misses', () => {
+test('tai passive regen +40 HP per second when self < 50% HP', () => {
   const world = makeTaiDuel(500);
   const p1 = world.getFighter('p1');
-  p1.hp = 2000;
+  p1.hp = 1000; // < 50% of 3400 (1700)
 
-  world.step({ p1: { aimAngle: 0, cast: 'atk' } });
-  for (let t = 2; t <= 6; t++) world.step({});
+  for (let t = 1; t <= 59; t++) world.step({});
+  assert.equal(p1.hp, 1000);
+  assert.equal(p1.customBag.taiRegenTimer, 59);
 
-  assert.equal(p1.hp, 2000, 'no heal — ATK missed');
+  world.step({}); // tick 60 -> +40 HP
+  assert.equal(p1.hp, 1040);
+  assert.equal(p1.customBag.taiRegenTimer, 0);
+
+  for (let t = 61; t <= 120; t++) world.step({});
+  assert.equal(p1.hp, 1080);
 });
 
-test('tai no longer passive heals when idle', () => {
+test('tai passive regen stops when self recovers above 50%', () => {
   const world = makeTaiDuel(500);
   const p1 = world.getFighter('p1');
-  p1.hp = 2000;
+  p1.hp = 1680; // just below 1700
 
-  for (let t = 0; t < 300; t++) world.step({});
+  for (let t = 1; t <= 60; t++) world.step({});
+  assert.equal(p1.hp, 1720, 'heals once to cross 50% threshold');
 
-  assert.equal(p1.hp, 2000, 'no passive heal over time — moved to hit-gated');
-  assert.equal(p1.customBag.passiveHealTicks, undefined);
+  for (let t = 61; t <= 180; t++) world.step({});
+  assert.equal(p1.hp, 1720, 'no further regen above 50% HP');
+  assert.equal(p1.customBag.taiRegenTimer, 0);
 });
 
-test('tai ATK uses 36-tick cooldown and deals 225 damage after 5-tick windup', () => {
-  const world = makeTaiDuel(90);
-  world.step({ p1: { aimAngle: 0, cast: 'atk' } }); // tick 1
+test('tai S1 starts self-centered channel with 150 shield and 20 dmg / 20 heal per 12t', () => {
+  const world = makeTaiDuel(150);
   const p1 = world.getFighter('p1');
   const p2 = world.getFighter('p2');
-  assert.equal(p1.cooldowns.atk, 36);
+  p1.hp = 2500;
 
-  for (let t = 2; t <= 5; t++) world.step({});
-  assert.equal(p2.hp, 2400);
-  world.step({}); // tick 6 (1 + 5)
-  assert.equal(p2.hp, 2400 - 225);
+  world.step({ p1: { aimAngle: 0, cast: 's1' } }); // tick 1
+  assert.equal(p1.shield, 150);
+  assert.equal(p1.customBag.taiS1Phase, 2);
+  assert.equal(p1.customBag.taiS1Active, true);
+  assert.ok(p1.moveSpeed < 0.01, 'self-slow active during channel');
+
+  for (let t = 2; t <= 13; t++) world.step({}); // 12 ticks -> channel tick 1
+  assert.equal(p2.hp, 2300 - 20);
+  assert.equal(p1.hp, 2500 + 20);
+  assert.equal(p1.customBag.flame, 2);
+
+  for (let t = 14; t <= 25; t++) world.step({}); // 12 more ticks -> channel tick 2
+  assert.equal(p2.hp, 2300 - 40);
+  assert.equal(p1.hp, 2500 + 40);
+  assert.equal(p1.customBag.flame, 4);
 });
 
-test('tai S1 spawns magma_abyss zone after 7t windup that pulls enemy inward and ticks 68 DoT', () => {
-  const world = makeTaiDuel(250);
-  world.step({ p1: { aimAngle: 0, cast: 's1' } }); // tick 1 -> zone center (145, 0)
+test('tai S1 early end (double-cast) stuns 72t, knocks back 150px, deals 100 dmg, sets cd 540t', () => {
+  const world = makeTaiDuel(150);
+  const p1 = world.getFighter('p1');
   const p2 = world.getFighter('p2');
-  const startX = p2.x;
 
-  let zoneSpawnTick = null;
-  const dotTicks = [];
-  for (let t = 2; t <= 60; t++) {
-    const events = world.step({});
-    for (const ev of events) {
-      if (ev.type === 'ZONE_SPAWN' && ev.zoneType === 'magma_abyss') zoneSpawnTick = ev.tick;
-      if (ev.type === 'HIT' && ev.skill === 'magma_abyss') dotTicks.push(ev.tick);
-    }
-  }
+  world.step({ p1: { aimAngle: 0, cast: 's1' } }); // tick 1: start channel
+  world.step({ p1: { aimAngle: 0, cast: 's1' } }); // tick 2: early end
 
-  assert.equal(zoneSpawnTick, 8);
-  assert.deepEqual(dotTicks, [20, 45]); // 8 + 12, then +25
-  assert.ok(p2.x < startX && p2.x >= 145, 'enemy must be pulled toward zone center (145, 0)');
-  assert.equal(p2.hp, 2400 - 68 * 2);
+  assert.equal(p1.customBag.taiS1Phase, 1);
+  assert.equal(p1.customBag.taiS1Active, false);
+  assert.equal(p1.cooldowns.s1, 540);
+  assert.equal(p1.shield, 0);
+  assert.ok(Math.abs(p1.moveSpeed - 300 / 60) < 1e-6);
+  assert.equal(p2.status.stunTicks, 72);
+  assert.equal(p2.hp, 2300 - 100);
+  assert.equal(p2.x, 300);
+  assert.equal(p1.customBag.flame, 10);
 });
 
-test('tai S2 moving fires projectile only; S2 stationary spawns stationary_flame_field on hit', () => {
-  // Moving S2
-  const wMove = makeTaiDuel(150);
-  wMove.step({ p1: { moveX: 1, moveY: 0, aimAngle: 0, cast: 's2' } });
-  let moveZones = 0;
-  let moveProjSpawns = 0;
+test('tai S1 natural end after 180t stuns 48t and sets cd 540t', () => {
+  const world = makeTaiDuel(150);
+  const p1 = world.getFighter('p1');
+  const p2 = world.getFighter('p2');
+
+  world.step({ p1: { aimAngle: 0, cast: 's1' } }); // tick 1
+  for (let t = 2; t <= 181; t++) world.step({});    // 180t full channel
+
+  // 15 channel ticks * 20 dmg + 100 end dmg = 400
+  assert.equal(p2.hp, 2300 - 400);
+  assert.equal(p2.status.stunTicks, 48);
+  assert.equal(p1.cooldowns.s1, 540);
+  assert.equal(p1.customBag.taiS1Phase, 1);
+  assert.equal(p1.customBag.flame, 15 * 2 + 10);
+});
+
+test('tai S2 moving fires 450-speed fireball, 100 dmg, flame +15 on hit, no zone', () => {
+  const world = makeTaiDuel(200);
+  const p1 = world.getFighter('p1');
+  const p2 = world.getFighter('p2');
+
+  world.step({ p1: { moveX: 1, moveY: 0, aimAngle: 0, cast: 's2' } }); // tick 1
+  assert.equal(p1.cooldowns.s2, 600);
+
+  let projSpawns = 0;
+  let zoneSpawns = 0;
+  let spawnedSpeed = 0;
+
   for (let t = 2; t <= 40; t++) {
-    for (const ev of wMove.step({})) {
-      if (ev.type === 'PROJ_SPAWN' && ev.projType === 'fire_dragon_head') moveProjSpawns += 1;
-      if (ev.type === 'ZONE_SPAWN') moveZones += 1;
+    for (const ev of world.step({})) {
+      if (ev.type === 'PROJ_SPAWN' && ev.projType === 'fire_dragon_head') {
+        projSpawns += 1;
+        const pr = world.projectiles[world.projectiles.length - 1];
+        spawnedSpeed = Math.hypot(pr.vx, pr.vy);
+      }
+      if (ev.type === 'ZONE_SPAWN') zoneSpawns += 1;
     }
   }
-  assert.equal(moveProjSpawns, 1);
-  assert.equal(moveZones, 0);
-  assert.equal(wMove.getFighter('p2').hp, 2400 - 330);
 
-  // Stationary S2
-  const wStat = makeTaiDuel(150);
-  wStat.step({ p1: { moveX: 0, moveY: 0, aimAngle: 0, cast: 's2' } });
-  let statZones = 0;
-  let fieldDotHits = 0;
-  for (let t = 2; t <= 60; t++) {
-    for (const ev of wStat.step({})) {
-      if (ev.type === 'ZONE_SPAWN' && ev.zoneType === 'stationary_flame_field') statZones += 1;
-      if (ev.type === 'HIT' && ev.skill === 'stationary_flame_field') fieldDotHits += 1;
-    }
-  }
-  assert.equal(statZones, 1);
-  assert.ok(fieldDotHits >= 1, 'stationary flame field must deal 72 DoT ticks');
-  assert.equal(wStat.getFighter('p2').hp, 2400 - 330 - fieldDotHits * 72);
+  assert.equal(projSpawns, 1);
+  assert.equal(zoneSpawns, 0);
+  assert.ok(Math.abs(spawnedSpeed - 450 / 60) < 1e-6);
+  assert.equal(p2.hp, 2300 - 100);
+  assert.equal(p1.customBag.flame, 15);
 });
 
-test('tai S3 grants 30% damage mitigation (0.7x) for 360 ticks and orbiting dragon deals 145 with 29t lockout', () => {
-  const world = makeTaiDuel(76);
-  world.step({ p1: { aimAngle: 0, cast: 's3' } }); // tick 1
+test('tai S2 stationary consumes flame, fires 300-speed fireball (60 dmg) + zone deals flame*0.8 x 6 ticks', () => {
+  const world = makeTaiDuel(150);
   const p1 = world.getFighter('p1');
   const p2 = world.getFighter('p2');
-  assert.equal(p1.damageMitigation, 0.30);
+  p1.customBag.flame = 30; // snapshot -> 30 * 0.8 = 24 per tick * 6 = 144
 
-  // p2 hits p1 with basic ATK (240 * 0.7 = 168)
-  world.step({ p2: { aimAngle: Math.PI, cast: 'atk' } }); // tick 2
-  const dragonHits = [];
-  let p1MitigatedDmg = null;
+  world.step({ p1: { moveX: 0, moveY: 0, aimAngle: 0, cast: 's2' } }); // tick 1
+  assert.equal(p1.customBag.flame, 0, 'flame must be consumed at cast time');
+  assert.equal(p1.cooldowns.s2, 600);
 
-  for (let t = 3; t <= 90; t++) {
-    const events = world.step({});
-    for (const ev of events) {
-      if (ev.type === 'HIT' && ev.id === 'p1') p1MitigatedDmg = ev.hpDamage;
-      if (ev.type === 'HIT' && ev.skill === 's3_dragon') dragonHits.push(ev.tick);
+  let spawnedSpeed = 0;
+  let zoneSpawns = 0;
+  const zoneDamages = [];
+
+  for (let t = 2; t <= 220; t++) {
+    for (const ev of world.step({})) {
+      if (ev.type === 'PROJ_SPAWN' && ev.projType === 'fire_dragon_head') {
+        const pr = world.projectiles[world.projectiles.length - 1];
+        spawnedSpeed = Math.hypot(pr.vx, pr.vy);
+      }
+      if (ev.type === 'ZONE_SPAWN' && ev.zoneType === 'stationary_flame_field') {
+        zoneSpawns += 1;
+      }
+      if (ev.type === 'HIT' && ev.skill === 'stationary_flame_field') {
+        zoneDamages.push(ev.hpDamage);
+      }
     }
   }
 
-  assert.ok(Math.abs(p1MitigatedDmg - 168) < 1e-6);
-  assert.ok(dragonHits.length >= 1, 'orbiting dragon must hit enemy at radius 76');
-  if (dragonHits.length >= 2) {
-    assert.ok(dragonHits[1] - dragonHits[0] >= 29, 'per-target contact lockout >= 29 ticks');
-  }
+  assert.ok(Math.abs(spawnedSpeed - 300 / 60) < 1e-6);
+  assert.equal(zoneSpawns, 1);
+  assert.equal(zoneDamages.length, 6);
+  assert.deepEqual(zoneDamages, [24, 24, 24, 24, 24, 24]);
+  assert.equal(p2.hp, 2300 - 60 - 144);
+});
+
+test('tai S3 grants untargetable 192t, 4x speed, ticks 80 dmg/30t, refreshes S1/S2 cd and grants 1.2x atk after', () => {
+  const world = makeTaiDuel(100);
+  const p1 = world.getFighter('p1');
+  const p2 = world.getFighter('p2');
+  p1.cooldowns.s1 = 300;
+  p1.cooldowns.s2 = 400;
+
+  world.step({ p1: { aimAngle: 0, cast: 's3' } }); // tick 1
+  assert.equal(p1.cooldowns.s3, 2100);
+  assert.equal(p1.status.untargetableTicks, 192);
+  assert.ok(Math.abs(p1.moveSpeed - (300 / 60) * 4.0) < 1e-6);
+  assert.equal(p1.customBag.ultActiveTicks, 0, 'must not trigger old dragon/shield visual');
+
+  // Enemy attempts to hit Tai while untargetable
+  world.step({ p2: { aimAngle: Math.PI, cast: 'atk' } }); // tick 2
+  for (let t = 3; t <= 193; t++) world.step({});
+
+  assert.equal(p1.hp, 3400, 'cannot be damaged during untargetable dodge');
+  assert.equal(p2.hp, 2300 - 80 * 6, '6 ticks of 80 dmg within 120 range');
+  assert.equal(p1.customBag.flame, 60);
+  assert.equal(p1.status.untargetableTicks, 0);
+  assert.equal(p1.cooldowns.s1, 0, 'S1 cooldown refreshed after S3');
+  assert.equal(p1.cooldowns.s2, 0, 'S2 cooldown refreshed after S3');
+  assert.ok(Math.abs(p1.attackMult - 1.2) < 1e-6, 'post-dodge 1.2x attackMult applied');
+  assert.ok(Math.abs(p1.moveSpeed - 300 / 60) < 1e-6, '4x speed boost removed after S3');
 });

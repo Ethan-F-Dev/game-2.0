@@ -22,7 +22,7 @@ export function applyFighterInput(world, fighter, input) {
         const ny = my / moveMag;
         const targetVx = nx * fighter.moveSpeed;
         const targetVy = ny * fighter.moveSpeed;
-        const accel = fighter.moveSpeed * 0.35;
+        const accel = fighter.baseMoveSpeed * 0.35;
         const dVx = targetVx - fighter.vx;
         const dVy = targetVy - fighter.vy;
         fighter.vx += Math.max(-accel, Math.min(accel, dVx));

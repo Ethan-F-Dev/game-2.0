@@ -42,7 +42,7 @@ test('abyss_claw S2 leap clears Tai S2 ground projectile while grounded fighter 
   });
   groundedWorld.step({ tai: { moveX: 1, aimAngle: 0, cast: 's2' } });
   for (let i = 0; i < 30; i++) groundedWorld.step({});
-  assert.equal(groundedWorld.getFighter('claw').hp, 2400 - 330);
+  assert.equal(groundedWorld.getFighter('claw').hp, 2300 - 100);
 
   // Leaping evasion run: claw casts S2 right as projectile approaches
   const leapWorld = new World({
@@ -61,7 +61,7 @@ test('abyss_claw S2 leap clears Tai S2 ground projectile while grounded fighter 
     if (leapWorld.getFighter('claw').zHeight > 0.4) observedAirborne = true;
   }
   assert.equal(observedAirborne, true);
-  assert.equal(leapWorld.getFighter('claw').hp, 2400, 'leaping claw must evade ground projectile');
+  assert.equal(leapWorld.getFighter('claw').hp, 2300, 'leaping claw must evade ground projectile');
 });
 
 test('zHeight decays at 0.0317 per tick after knockup when not dashing', () => {

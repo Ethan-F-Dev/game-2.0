@@ -12,35 +12,41 @@ function makeAbyssDuel(distance = 90) {
   });
 }
 
-test('abyss_claw basic ATK deals 240 dmg at tick +4 with 32-tick cooldown and alternating hands', () => {
+test('abyss_claw basic ATK deals 130 dmg at tick +4 with 60-tick cooldown and 90% lifesteal', () => {
   const world = makeAbyssDuel(90);
-  world.step({ p1: { aimAngle: 0, cast: 'atk' } }); // tick 1
   const p1 = world.getFighter('p1');
   const p2 = world.getFighter('p2');
-  assert.equal(p1.cooldowns.atk, 32);
+  assert.equal(p1.maxHp, 2300);
+  p1.hp = 1500;
+
+  world.step({ p1: { aimAngle: 0, cast: 'atk' } }); // tick 1
+  assert.equal(p1.cooldowns.atk, 60);
   assert.equal(p1.customBag.atkHand, 'left');
 
   for (let t = 2; t <= 4; t++) world.step({});
-  assert.equal(p2.hp, 2400, 'should not hit before windup completes');
+  assert.equal(p2.hp, 2300, 'should not hit before windup completes');
 
   world.step({}); // tick 5 (1 + 4)
-  assert.equal(p2.hp, 2400 - 240);
+  assert.equal(p2.hp, 2300 - 130);
+  assert.equal(p1.hp, 1500 + Math.round(130 * 0.9)); // +117
 
-  for (let t = 6; t <= 32; t++) world.step({});
+  for (let t = 6; t <= 60; t++) world.step({});
   assert.equal(p1.cooldowns.atk, 1);
-  world.step({ p1: { aimAngle: 0, cast: 'atk' } }); // tick 33: cd drops to 0, re-casts
-  assert.equal(p1.cooldowns.atk, 32);
+  world.step({ p1: { aimAngle: 0, cast: 'atk' } }); // tick 61: cd drops to 0, re-casts
+  assert.equal(p1.cooldowns.atk, 60);
   assert.equal(p1.customBag.atkHand, 'right');
 });
 
-test('abyss_claw S1 dashes 215px over 10 ticks, resets ATK cd, and empowers ATK for 390 + 120t mark', () => {
+test('abyss_claw S1 dashes + empowers ATK to 220 dmg with 90% lifesteal at 360-tick cd', () => {
   const world = makeAbyssDuel(300);
-  world.step({ p1: { aimAngle: 0, cast: 'atk' } }); // tick 1 -> atk cd = 32
-  world.step({ p1: { aimAngle: 0, cast: 's1' } });  // tick 2 -> resets atk cd, grants claw_glow 270t
-
   const p1 = world.getFighter('p1');
   const p2 = world.getFighter('p2');
-  assert.equal(p1.cooldowns.s1, 216);
+  p1.hp = 1500;
+
+  world.step({ p1: { aimAngle: 0, cast: 'atk' } }); // tick 1 -> atk cd = 60
+  world.step({ p1: { aimAngle: 0, cast: 's1' } });  // tick 2 -> resets atk cd, grants claw_glow 270t
+
+  assert.equal(p1.cooldowns.s1, 360);
   assert.equal(p1.cooldowns.atk, 0);
   assert.equal(p1.customBag.hasEmpoweredAtk, true);
 
@@ -52,16 +58,19 @@ test('abyss_claw S1 dashes 215px over 10 ticks, resets ATK cd, and empowers ATK 
   world.step({ p1: { aimAngle: 0, cast: 'atk' } }); // tick 13: empowered atk
   assert.equal(p1.customBag.hasEmpoweredAtk, false);
   for (let t = 14; t <= 17; t++) world.step({}); // +4 windup -> tick 17
-  assert.equal(p2.hp, 2400 - 390);
+  assert.equal(p2.hp, 2300 - 220);
   assert.equal(p2.status.fluorescentMarkTicks, 120);
+  assert.equal(p1.hp, 1500 + Math.round(220 * 0.9)); // +198
 });
 
-test('abyss_claw S2 leaps with 0.75 zHeight and hits 165/165/220 at ticks 11/18/25', () => {
+test('abyss_claw S2 leaps with 0.75 zHeight and hits 110x3 at ticks 11/18/25 with 70% lifesteal', () => {
   const world = makeAbyssDuel(200);
-  world.step({ p1: { aimAngle: 0, cast: 's2' } }); // tick 1
   const p1 = world.getFighter('p1');
   const p2 = world.getFighter('p2');
-  assert.equal(p1.cooldowns.s2, 312);
+  p1.hp = 1500;
+
+  world.step({ p1: { aimAngle: 0, cast: 's2' } }); // tick 1
+  assert.equal(p1.cooldowns.s2, 660);
 
   const hitTicks = [];
   const damages = [];
@@ -80,16 +89,19 @@ test('abyss_claw S2 leaps with 0.75 zHeight and hits 165/165/220 at ticks 11/18/
 
   assert.ok(maxZ > 0.7 && maxZ <= 0.75);
   assert.deepEqual(hitTicks, [11, 18, 25]);
-  assert.deepEqual(damages, [165, 165, 220]);
-  assert.equal(p2.hp, 2400 - 550);
+  assert.deepEqual(damages, [110, 110, 110]);
+  assert.equal(p2.hp, 2300 - 330);
+  assert.equal(p1.hp, 1500 + Math.round(110 * 0.7) * 3); // +231
 });
 
-test('abyss_claw S3 matches Decision D1: 280/310/460 at ticks 14/26/39, stun 27t & knockup 0.72 on hit 3', () => {
+test('abyss_claw S3 hits 400x3 at ticks 14/26/39 with 100% lifesteal, 3300-tick cd, stun 27 hit 3', () => {
   const world = makeAbyssDuel(220);
-  world.step({ p1: { aimAngle: 0, cast: 's3' } }); // tick 1
   const p1 = world.getFighter('p1');
   const p2 = world.getFighter('p2');
-  assert.equal(p1.cooldowns.s3, 510);
+  p1.hp = 500;
+
+  world.step({ p1: { aimAngle: 0, cast: 's3' } }); // tick 1
+  assert.equal(p1.cooldowns.s3, 3300);
   assert.equal(p1.customBag.giantClawScale, 1.85);
 
   const hitTicks = [];
@@ -114,10 +126,46 @@ test('abyss_claw S3 matches Decision D1: 280/310/460 at ticks 14/26/39, stun 27t
   }
 
   assert.deepEqual(hitTicks, [14, 26, 39]);
-  assert.deepEqual(damages, [280, 310, 460]);
-  assert.equal(stunAtHit1, 0, 'hit 1 must NOT stun under D1');
-  assert.equal(stunAtHit3, 27, 'hit 3 must apply 27-tick stun under D1');
-  assert.equal(knockupAtHit3, 0.72, 'hit 3 must apply 0.72 knockupZ under D1');
-  assert.equal(p2.hp, 2400 - 1050);
+  assert.deepEqual(damages, [400, 400, 400]);
+  assert.equal(stunAtHit1, 0);
+  assert.equal(stunAtHit3, 27);
+  assert.equal(knockupAtHit3, 0.72);
+  assert.equal(p2.hp, 2300 - 1200);
+  assert.equal(p1.hp, 500 + 1200);
   assert.equal(p1.customBag.giantClawScale, 1.0, 'giantClawScale resets at tick 51');
+});
+
+test('abyss_claw lifesteal does not heal past maxHp', () => {
+  const world = makeAbyssDuel(90);
+  const p1 = world.getFighter('p1');
+  p1.hp = 2250;
+
+  world.step({ p1: { aimAngle: 0, cast: 'atk' } });
+  for (let t = 2; t <= 5; t++) world.step({});
+  assert.equal(p1.hp, 2300, 'lifesteal must clamp to maxHp');
+});
+
+test('abyss_claw passive onDealDamage fires via hook and emits claw_passive HEAL', () => {
+  const world = makeAbyssDuel(300);
+  const p1 = world.getFighter('p1');
+  const p2 = world.getFighter('p2');
+  p1.hp = 1500;
+
+  world.step({ p1: { aimAngle: 0, cast: 's1' } }); // tick 1
+  for (let t = 2; t <= 11; t++) world.step({});     // 10t dash to x=215
+  assert.equal(p1.customBag.hasEmpoweredAtk, true);
+
+  const healEvents = [];
+  world.step({ p1: { aimAngle: 0, cast: 'atk' } }); // tick 12
+  for (let t = 13; t <= 16; t++) {
+    for (const ev of world.step({})) {
+      if (ev.type === 'HEAL' && ev.id === 'p1') healEvents.push(ev);
+    }
+  }
+
+  assert.equal(p2.hp, 2300 - 220);
+  assert.equal(healEvents.length, 1);
+  assert.equal(healEvents[0].source, 'claw_passive');
+  assert.equal(healEvents[0].amount, 198);
+  assert.equal(p1.hp, 1500 + 198);
 });
