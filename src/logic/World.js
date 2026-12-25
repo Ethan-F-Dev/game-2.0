@@ -4,6 +4,7 @@ import { createPrng } from './Prng.js';
 import { tickBuffsAndStatus } from './BuffSystem.js';
 import { cloneFighter, createFighter, startFighterAnim } from './Fighter.js';
 import {
+  resolveBodyCollisions,
   tickFighterDashAndZ,
   tickProjectiles,
   tickScheduledActions,
@@ -13,6 +14,7 @@ import { applyFighterInput } from './WorldInput.js';
 import { createMode1v1 } from './Mode1v1.js';
 import { createMode2v2 } from './Mode2v2.js';
 import { getHeroDef } from './roster/index.js';
+import { USE_BODY_COLLISION } from './FeatureFlags.js';
 
 export class World {
   constructor(config = {}) {
@@ -150,7 +152,9 @@ export class World {
       if (f.cooldowns.s3 > 0) f.cooldowns.s3 -= 1;
 
       tickBuffsAndStatus(f, this);
-      getHeroDef(f.heroId).onTick(this, f);
+      const heroDef = getHeroDef(f.heroId);
+      heroDef.onTick(this, f);
+      heroDef?.passive?.onTick?.(this, f);
       tickFighterDashAndZ(this, f);
 
       f.anim.ticks += 1;
@@ -158,7 +162,7 @@ export class World {
         if (f.anim.ticks >= f.anim.durationTicks) {
           f.anim.state = 'idle';
           f.anim.ticks = 0;
-          f.anim.durationTicks = getHeroDef(f.heroId).stats.idleAnimTicks;
+          f.anim.durationTicks = heroDef.stats.idleAnimTicks;
         }
       }
 
@@ -168,6 +172,10 @@ export class World {
     for (let i = 0; i < this.fighters.length; i++) {
       const f = this.fighters[i];
       applyFighterInput(this, f, inputsById[f.id] || null);
+    }
+
+    if (USE_BODY_COLLISION) {
+      resolveBodyCollisions(this);
     }
 
     tickZones(this);

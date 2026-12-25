@@ -1,4 +1,4 @@
-// src/logic/BuffSystem.js — Dirty-flag stat recomputation, buffs, shields, immunities, and CC timers
+// src/logic/BuffSystem.js — Dirty-flag stat recomputation, buffs, shields, heals, and CC timers
 
 export function applyBuff(fighter, buffSpec, world = null) {
   if (fighter.statsDirty) recomputeStats(fighter);
@@ -36,6 +36,8 @@ export function applyBuff(fighter, buffSpec, world = null) {
       attackMult: buffSpec.attackMult ?? 1,
       physicalDef: buffSpec.physicalDef ?? 0,
       specialDef: buffSpec.specialDef ?? 0,
+      healMult: buffSpec.healMult ?? 1,
+      vulnerable: buffSpec.vulnerable ?? 0,
     },
   };
 
@@ -138,6 +140,24 @@ export function cleanseDebuffs(fighter, world = null) {
   return removed;
 }
 
+export function applyHeal(world, target, amount, opts = {}) {
+  if (!target || target.isDead || target.hp <= 0) return 0;
+  if (target.statsDirty) recomputeStats(target);
+  const mult = target.healMult ?? 1;
+  const afterMult = Math.max(0, amount * mult);
+  const actual = Math.min(afterMult, Math.max(0, target.maxHp - target.hp));
+  if (actual > 0) {
+    target.hp += actual;
+    world.emitEvent('HEAL', target.id, {
+      amount: Math.round(actual),
+      source: opts.source || 'unknown',
+      x: target.x,
+      y: target.y,
+    });
+  }
+  return actual;
+}
+
 export function recomputeStats(fighter) {
   if (!fighter.statsDirty) return;
 
@@ -148,6 +168,8 @@ export function recomputeStats(fighter) {
   let attackMult = 1;
   let physicalDefAdd = 0;
   let specialDefAdd = 0;
+  let healMult = 1;
+  let vulnerable = 0;
   let ccImmune = false;
   let debuffImmune = false;
 
@@ -160,6 +182,8 @@ export function recomputeStats(fighter) {
     attackMult *= b.mods.attackMult;
     physicalDefAdd += b.mods.physicalDef;
     specialDefAdd += b.mods.specialDef;
+    healMult *= b.mods.healMult ?? 1;
+    vulnerable += b.mods.vulnerable ?? 0;
     if (b.ccImmune) ccImmune = true;
     if (b.debuffImmune) debuffImmune = true;
   }
@@ -170,6 +194,8 @@ export function recomputeStats(fighter) {
   fighter.attackMult = attackMult;
   fighter.physicalDef = Math.max(0, (fighter.basePhysicalDef || 0) + physicalDefAdd);
   fighter.specialDef = Math.max(0, (fighter.baseSpecialDef || 0) + specialDefAdd);
+  fighter.healMult = healMult;
+  fighter.vulnerable = Math.max(0, (fighter.baseVulnerable || 0) + vulnerable);
   fighter.ccImmune = ccImmune;
   fighter.debuffImmune = debuffImmune;
 
@@ -200,6 +226,10 @@ export function tickBuffsAndStatus(fighter, world) {
 
   const st = fighter.status;
   if (st.stunTicks > 0 && st.stunAppliedTick !== world.tick) st.stunTicks -= 1;
+  if (st.disarmTicks > 0 && st.disarmAppliedTick !== world.tick) st.disarmTicks -= 1;
+  if (st.groundedTicks > 0 && st.groundedAppliedTick !== world.tick) st.groundedTicks -= 1;
+  if (st.untargetableTicks > 0 && st.untargetableAppliedTick !== world.tick) st.untargetableTicks -= 1;
+  if (st.knockdownTicks > 0 && st.knockdownAppliedTick !== world.tick) st.knockdownTicks -= 1;
   if (st.hitFlashTicks > 0 && st.hitFlashAppliedTick !== world.tick) st.hitFlashTicks -= 1;
   if (st.squashTicks > 0 && st.squashAppliedTick !== world.tick) st.squashTicks -= 1;
   if (st.koTicks > 0 && st.koAppliedTick !== world.tick) st.koTicks -= 1;

@@ -12,7 +12,17 @@ import {
 
 export class BotController {
   constructor(options = {}) {
-    this.reactionMaxTicks = options.reactionMaxTicks ?? 4;
+    if (options.reactionMaxTicks != null) {
+      this.reactionMaxTicks = options.reactionMaxTicks;
+    } else if (options.difficulty === 'casual') {
+      this.reactionMaxTicks = 20;
+    } else if (options.difficulty === 'normal') {
+      this.reactionMaxTicks = 12;
+    } else if (options.difficulty === 'hard') {
+      this.reactionMaxTicks = 6;
+    } else {
+      this.reactionMaxTicks = 4;
+    }
     this.resolveHero = options.getHeroDef ?? getHeroDef;
     this.memory = new Map();
   }

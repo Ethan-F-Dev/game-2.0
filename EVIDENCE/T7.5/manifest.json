@@ -1,0 +1,64 @@
+{
+  "ticket": "T7.5",
+  "date_utc": "2026-12-25T15:25:11.022Z",
+  "status": "complete",
+  "test_result": {
+    "total": 124,
+    "pass": 124,
+    "fail": 0,
+    "exit_code": 0
+  },
+  "files": [
+    {
+      "path": "src/logic/FeatureFlags.js",
+      "sha256": "6f87db08eb75ab986d28a94e45cc9f71354f19a0a0e19af75c3559a1e85f067f",
+      "loc": 8
+    },
+    {
+      "path": "src/logic/Fighter.js",
+      "sha256": "793ae598c97f84cb547d22d33892cad799ab766656e1aa5b77e9e384b42097e1",
+      "loc": 175
+    },
+    {
+      "path": "src/logic/WorldInput.js",
+      "sha256": "c106e9bb33c0f2f04b8fee18b5924d4cdf5f6bf8cae246d9e5dbc903d30f2720",
+      "loc": 99
+    },
+    {
+      "path": "src/logic/CombatResolver.js",
+      "sha256": "06b102a705d69b0e72133fdd50a47507599130b98ba5ed5a9f9480cea2cd9fdf",
+      "loc": 218
+    },
+    {
+      "path": "src/logic/BuffSystem.js",
+      "sha256": "5d68796fa36b81e674f226b84a7b158bbc9faa023559be4dad54d9e6e45f4611",
+      "loc": 243
+    },
+    {
+      "path": "src/logic/DamagePipeline.js",
+      "sha256": "d7766ac6fc967f07a10dc4fdd42153d25622fbdbcb05b22918568d5d03091333",
+      "loc": 187
+    },
+    {
+      "path": "src/logic/World.js",
+      "sha256": "d947179828917f5abfaa38da6532f5c81cc8d0f20516c46da2e86e84880063b3",
+      "loc": 225
+    },
+    {
+      "path": "src/logic/BotController.js",
+      "sha256": "97d26715f57170b8a7d4548d1d00543ac5bda0878f7a83cac5f74b199aaf3d82",
+      "loc": 188
+    },
+    {
+      "path": "tests/t7_5_engine_v21.test.js",
+      "sha256": "f7a0fa74b8c93e32f14ce73e70e78ad745c48f270279c8eddd1a3146b512be69",
+      "loc": 274
+    }
+  ],
+  "commands_run": [
+    "npm test (124/124)",
+    "forbidden grep (empty)",
+    "wc -l",
+    "git diff roster/Constants/game (empty)"
+  ]
+}

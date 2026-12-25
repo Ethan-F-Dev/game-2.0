@@ -7,31 +7,51 @@ import {
   STATUS_SQUASH_TICKS,
 } from './Constants.js';
 import { consumeShield, recomputeStats } from './BuffSystem.js';
+import { USE_ANGLE_DAMAGE, USE_FRAME_DAMAGE } from './FeatureFlags.js';
+import { getHeroDef } from './roster/index.js';
 
 export function resolveDamage(world, attacker, target, baseDamage, opts = {}) {
-  // Stage 1: Validate + compute raw (with attacker's attackMult)
+  // Stage 1: Validate + compute raw (with attackMult, frame, angle multipliers)
   if (!target || target.isDead || target.hp <= 0) {
+    return { applied: false, finalDamage: 0, absorbed: 0, killed: false };
+  }
+  if (target.status && target.status.untargetableTicks > 0) {
     return { applied: false, finalDamage: 0, absorbed: 0, killed: false };
   }
   if (attacker && attacker.statsDirty) recomputeStats(attacker);
   const attackerMult = attacker ? (attacker.attackMult ?? 1) : 1;
-  const rawDamage = Math.max(0, baseDamage * attackerMult * (opts.damageMult ?? 1));
+  let rawDamage = Math.max(0, baseDamage * attackerMult * (opts.damageMult ?? 1));
 
-  // Stage 2: Defence stat by damage type (100 / (100 + def)) + mitigation
+  if (USE_FRAME_DAMAGE && typeof opts.frameMultiplier === 'number') {
+    rawDamage *= opts.frameMultiplier;
+  }
+  if (USE_ANGLE_DAMAGE && typeof opts.angleMultiplier === 'number') {
+    rawDamage *= opts.angleMultiplier;
+  }
+
+  // Stage 2: Defence stat (bypassed by trueDamage) + mitigation + vulnerable
   if (target.statsDirty) recomputeStats(target);
   const damageType = opts.damageType ?? 'physical';
   const attackType = opts.attackType ?? 'melee';
   const defStat = damageType === 'special'
     ? (target.specialDef ?? 0)
     : (target.physicalDef ?? 0);
-  const afterDefence = rawDamage * 100 / (100 + Math.max(0, defStat));
+  const afterDefence = opts.trueDamage
+    ? rawDamage
+    : rawDamage * 100 / (100 + Math.max(0, defStat));
 
   const mitigation = target.damageMitigation || 0;
   const mitigatedDamage = afterDefence * (1 - mitigation);
+  const vuln = target.vulnerable || 0;
+  const afterVuln = mitigatedDamage * (1 + vuln);
 
-  // Stage 3: Shield absorption (type-aware)
-  const absorbed = consumeShield(target, mitigatedDamage, damageType, attackType);
-  const hpDamage = Math.max(0, mitigatedDamage - absorbed);
+  // Stage 3: Shield absorption (type-aware, respects shieldPassPercentage 0..100)
+  const shieldPassRatio = Math.max(0, Math.min(1, (opts.shieldPassPercentage ?? 0) / 100));
+  const shieldableDamage = afterVuln * (1 - shieldPassRatio);
+  const absorbed = shieldableDamage > 0
+    ? consumeShield(target, shieldableDamage, damageType, attackType)
+    : 0;
+  const hpDamage = Math.max(0, afterVuln - absorbed);
   if (absorbed > 0) {
     world.emitEvent('SHIELD_ABSORB', target.id, {
       sourceId: attacker ? attacker.id : null,
@@ -112,6 +132,13 @@ export function resolveDamage(world, attacker, target, baseDamage, opts = {}) {
     attackType,
   });
 
+  if (attacker && attacker.heroId) {
+    getHeroDef(attacker.heroId)?.passive?.onDealDamage?.(world, attacker, target, hpDamage, opts);
+  }
+  if (target.heroId) {
+    getHeroDef(target.heroId)?.passive?.onTakeDamage?.(world, target, attacker, hpDamage, opts);
+  }
+
   // Stage 5: Lethal check and KO cleanup
   let killed = false;
   if (target.hp <= 0) {
@@ -150,4 +177,11 @@ export function triggerKO(world, victim, killer) {
     y: victim.y,
     team: victim.team,
   });
+
+  if (killer && killer.heroId) {
+    getHeroDef(killer.heroId)?.passive?.onKill?.(world, killer, victim);
+  }
+  if (victim.heroId) {
+    getHeroDef(victim.heroId)?.passive?.onDeath?.(world, victim, killer);
+  }
 }
